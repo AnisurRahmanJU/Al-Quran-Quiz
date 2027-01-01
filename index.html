@@ -590,5 +590,8 @@ document.addEventListener('click',e=>{
   if(b===on){e.stopPropagation();e.preventDefault();stop();return}
   if(b.matches('[data-a="play"],[data-a="wbw"],[data-u],[data-p],[data-w],#all,#wall,#ps,#hear'))last=b;
 },true);
+// যে আয়াত বাজছে তার প্লে আইকন বদলায়, সেখান থেকেই বন্ধ করা যায়
+new MutationObserver(ms=>ms.forEach(m=>{const t=m.target;if(!t.classList.contains('box'))return;const i=t.querySelector('[data-a="play"] i');if(i){const c=t.classList.contains('on')?'fa-solid fa-stop':'fa-solid fa-play';if(i.className!==c)i.className=c}})).observe(app,{subtree:true,attributes:true,attributeFilter:['class']});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="play"]');if(b?.closest('.box')?.classList.contains('on')){e.stopPropagation();e.preventDefault();stop()}},true);
 })();
 </script></body></html>
