@@ -35,7 +35,7 @@ async function showPage(p){
   html+='<div class="line">'+line.map(({w,v})=>w.char_type_name==='end'?`<span class="end">${w.text_uthmani}</span>`:`<span class="mw f${pg}" data-k="${v.verse_key}" data-j="${w.position}" style="font-family:${font||'Uthmani'}">${font?w.code_v2:w.text_uthmani+' '}</span>`).join('')+'</div>';
  }
  const first=+data[0].verse_key.split(':')[0];
- app.innerHTML=`<div class="row"><select id="sj">${chapters.map(c=>`<option value="${c.id}" ${c.id===first?'selected':''}>${bn(c.id)}. ${esc(c.name_simple)}</option>`).join('')}</select><button class="p" id="pp">▶ পৃষ্ঠা</button><button class="p" id="ps">▶ সূরা</button><button id="px">■</button></div>${font?'':'<p>তাজবীদ ফন্ট লোড হয়নি, সাধারণ লেখা দেখানো হচ্ছে।</p>'}<div class="mpage">${html}</div><div class="pnav"><button id="nxt">‹ পরবর্তী</button><button id="jump">পৃষ্ঠা ${bn(pg)}</button><button id="prv">পূর্ববর্তী ›</button></div>`;
+ app.innerHTML=`<div class="row"><select id="sj">${chapters.map(c=>`<option value="${c.id}" ${c.id===first?'selected':''}>${bn(c.id)}. ${esc(c.name_simple)}</option>`).join('')}</select><button class="p" id="pp"><i class="fa-solid fa-play"></i> পৃষ্ঠা</button><button class="p" id="ps"><i class="fa-solid fa-play"></i> সূরা</button><button id="px"><i class="fa-solid fa-stop"></i></button></div>${font?'':'<p>তাজবীদ ফন্ট লোড হয়নি, সাধারণ লেখা দেখানো হচ্ছে।</p>'}<div class="mpage">${html}</div><div class="pnav"><button id="nxt">‹ পরবর্তী</button><button id="jump">পৃষ্ঠা ${bn(pg)}</button><button id="prv">পূর্ববর্তী ›</button></div>`;
  const $=id=>document.getElementById(id);
  $('nxt').onclick=()=>turn(pg+1);$('prv').onclick=()=>turn(pg-1);
  $('jump').onclick=()=>{$('jump').outerHTML=`<input id="jn" type="number" min="1" max="604" placeholder="১-৬০৪" style="width:110px">`;$('jn').onchange=e=>turn(+e.target.value||pg);$('jn').focus()};
@@ -68,7 +68,7 @@ async function details(key,j,w){
  const find=i=>{const out=[];if(stem[i])for(const k in morph)morph[k].forEach(x=>x.forEach(s=>{if(s[i]===stem[i])out.push(k)}));return out};
  const block=(title,list)=>list.length?`<h4>${title}: ${bn(list.length)} বার</h4><div class="occ">${[...new Set(list)].map(k=>`<button data-go="${k}">${k.split(':').map(bn).join(':')}</button>`).join('')}</div>`:'';
  const text=w.text_uthmani||'';
- wd.innerHTML=`<div class="ar">${text}</div><b>${bangla(w.transliteration?.text)}</b><p>${esc(w.translation?.text)}</p><button class="p" id="wp">🔊 শুনুন</button>
+ wd.innerHTML=`<div class="ar">${text}</div><b>${bangla(w.transliteration?.text)}</b><p>${esc(w.translation?.text)}</p><button class="p" id="wp"><i class="fa-solid fa-volume-high"></i> শুনুন</button>
  <h4>শব্দের অংশ</h4><div dir="rtl">${segs.map(s=>`<span class="seg"><span class="ar">${s[0]}</span><br><small>${s[4]==='p'?'শুরুর অংশ':s[4]==='s'?'শেষের অংশ':'মূল অংশ'}, ${TAG[s[1]]||s[1]}</small></span>`).join('')}</div>
  <h4>অক্ষর</h4><div dir="rtl">${(text.match(/\p{L}\p{M}*/gu)||[]).map(x=>`<span class="seg ar">${x}</span>`).join('')}</div>
  <p>মূল ধাতু: <b>${stem[2]?[...stem[2]].join(' '):'নেই'}</b></p>${block('এই শব্দ (সব রূপসহ)',find(3))}${block('একই ধাতুর শব্দ',find(2))}<form method="dialog"><button>বন্ধ করুন</button></form>`;
