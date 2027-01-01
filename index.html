@@ -545,6 +545,7 @@ function tsplit(v){
 </script>
 <style>.w>small{font:400 .85rem/1.5 "Hind Siliguri","Noto Sans Bengali",sans-serif;white-space:normal;max-width:240px;margin:auto}.w>.ar{display:block}#fab{width:46px;height:46px;left:10px;opacity:.8}</style><style>.ar.am,.am .ar{font-family:"Amiri Quran",serif!important}button.playing{outline:2px solid var(--a)}</style>
 <script>
+(()=>{
 // তাজবীদের রং মূল শব্দের অক্ষরে বসানো হয়, তাই অক্ষর ভাঙে না
 const BASE=/[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]/;
 const norm=c=>'أإآٱ'.includes(c)?'ا':c==='ى'||c==='ی'?'ي':c;
@@ -589,4 +590,5 @@ document.addEventListener('click',e=>{
   if(b===on){e.stopPropagation();e.preventDefault();stop();return}
   if(b.matches('[data-a="play"],[data-a="wbw"],[data-u],[data-p],[data-w],#all,#wall,#ps,#hear'))last=b;
 },true);
+})();
 </script></body></html>
