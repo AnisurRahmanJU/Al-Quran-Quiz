@@ -142,7 +142,7 @@ function mushaf(){
  app.innerHTML=title()+Object.entries(pages).map(([p,vs])=>`<div class="box page"><div class="ar">${vs.map(v=>(v.text_uthmani_tajweed||'').replace(/<(\/?)tajweed/g,'<$1span').replace(/class=(\w+)/g,'class="$1"')).join(' ')}</div><small>পৃষ্ঠা ${bn(p)}</small></div>`).join('')+'<p><small>রং: <span class="ghunnah">গুন্নাহ</span>, <span class="qalaqah">ক্বলক্বলা</span>, <span class="ikhafa">ইখফা</span>, <span class="iqlab">ইক্বলাব</span>, <span class="idgham_ghunnah">ইদগাম</span>, <span class="madda_normal">মাদ</span></small></p>';
 }
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const all_=()=>V.flatMap(v=>words(v).map((w,i,ws)=>({t:(p=>opt.taj==='1'&&p.length===ws.length?p[i]:w.text_uthmani)(taj(v).split(/ +(?![^<]*>)/)),m:w.translation?.text||'',u:wurl(w),n:v.verse_number})));
+const all_=()=>V.flatMap(v=>words(v).map((w,i,ws)=>({t:(p=>opt.taj==='1'&&p.length===ws.length?p[i]:w.text_uthmani)(tsplit(v)),m:w.translation?.text||'',u:wurl(w),n:v.verse_number})));
 function setup(){
  const W=all_(),s=ls('quiz'+sur.id);
  app.innerHTML=title()+`<div class="box"><p>${bn(W.length)}টি শব্দ পর পর আসবে।</p><div class="row">আয়াত <input id="f" type="number" value="1" style="width:80px"> থেকে <input id="t" type="number" value="${V.length}" style="width:80px"></div><div class="row"><button class="p" id="start">শুরু করুন</button>${s?'<button id="cont">আগের জায়গা থেকে</button>':''}</div></div>`;
@@ -293,7 +293,7 @@ let auto=0;
 read=async()=>{
  clearInterval(auto);const id=sur.id,data=V,marks=ls('marks')||{};let page=0;
  app.innerHTML=`<div class="hero"><div><b>${bn(id)}. ${esc(sur.name_simple)}</b> <span style="font-family:Uthmani">${sur.name_arabic}</span><br>আয়াত সংখ্যা: ${bn(sur.verses_count)}</div><button class="r" id="dl" aria-label="ডাউনলোড"><i class="fa-solid fa-download"></i></button><button class="r" id="all" aria-label="তিলাওয়াত"><i class="fa-solid fa-play"></i></button></div><div class="row"><button id="off">অফলাইনে সেভ</button><button onclick="stop()">থামান</button></div><p id="st"></p>`+data.map((v,i)=>{
-  const ws=words(v),parts=taj(v).split(/ +(?![^<]*>)/),col=opt.taj==='1'&&parts.length===ws.length;
+  const ws=words(v),parts=tsplit(v),col=opt.taj==='1'&&parts.length===ws.length;
   const pill=v.page_number!==page?`<div class="pill"><span>পৃষ্ঠা ${bn(page=v.page_number)}</span></div>`:'';
   return pill+`<div class="box" id="a${i}"><div class="acts"><b><i>${bn(v.verse_number)}</i></b><button data-a="taf"><i class="fa-solid fa-book-open"></i> তাফসীর</button><button data-a="share" aria-label="শেয়ার"><i class="fa-solid fa-share-nodes"></i></button><button data-a="note" aria-label="নোট"><i class="fa-solid fa-pen-to-square"></i></button><button data-a="mark" aria-label="বুকমার্ক"><i class="fa-${marks[v.verse_key]?'solid':'regular'} fa-bookmark"></i></button><button data-a="wbw" aria-label="শব্দে শব্দে শুনুন"><i class="fa-solid fa-headphones"></i></button><button data-a="play" aria-label="চালান"><i class="fa-solid fa-play"></i></button></div><div class="ar verse">${opt.taj==='1'&&taj(v)?taj(v):ws.map(w=>w.text_uthmani).join(' ')} <span class="end">${bn(v.verse_number)===''?'':'۝'+v.verse_number.toLocaleString('ar-EG',{useGrouping:false})}</span></div><p class="tr">${esc(v.bn)}</p><div class="by"></div><div class="words">${ws.map((w,j)=>`<button class="w" data-u="${wurl(w)}"><span class="ar">${col?parts[j]:w.text_uthmani}</span><b></b><small>${esc(w.translation?.text)}</small></button>`).join('')}</div></div>`}).join('')+'<button class="r" id="fab" aria-label="অটো স্ক্রল"><i class="fa-solid fa-angles-down"></i></button>';
  const $=x=>document.getElementById(x),els=i=>[...$('a'+i).querySelectorAll('.w')],vl=i=>[vurl(data[i]),$('a'+i),data[i],els(i)];
@@ -420,7 +420,7 @@ follow=(v,els,me)=>{
 };
 const read2=read;
 read=()=>{const done=read2();ls('last',sur.id);app.querySelectorAll('.box').forEach((box,i)=>{
- const parts=taj(V[i]).split(/ +(?![^<]*>)/),el=box.querySelector('.verse');
+ const parts=tsplit(V[i]),el=box.querySelector('.verse');
  if(opt.taj==='1'&&parts.length===words(V[i]).length)el.innerHTML=parts.map(p=>`<span class="vw">${p}</span>`).join(' ')+' '+el.querySelector('.end').outerHTML});return done};
 document.body.insertAdjacentHTML('beforeend','<dialog id="mn"></dialog>');
 const mn=document.getElementById('mn');
@@ -531,4 +531,15 @@ home();
 </script><script>
 document.head.insertAdjacentHTML('beforeend','<style>.bnav,.pnav{z-index:20}#fab{z-index:19}#fab{bottom:84px}</style>');
 if('caches' in window)caches.keys().then(k=>k.filter(n=>n.startsWith('quran-shell-v')&&+n.slice(13)<10).forEach(n=>caches.delete(n))).catch(()=>{});
-</script><style>.acts{flex-wrap:nowrap;gap:3px}.acts button{min-width:0;padding:5px 7px}.acts b{width:30px;height:30px;line-height:30px;flex:none}</style></body></html>
+</script><style>.acts{flex-wrap:nowrap;gap:3px}.acts button{min-width:0;padding:5px 7px}.acts b{width:30px;height:30px;line-height:30px;flex:none}</style><script>
+function tsplit(v){
+ const d=document.createElement('div');d.innerHTML=taj(v);const out=[[]],it=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);
+ for(let t;t=it.nextNode();){const cls=t.parentNode===d?'':t.parentNode.className;
+  t.data.split(/(\s+)/).forEach(x=>{if(!x)return;if(/^\s+$/.test(x)){if(out.at(-1).length)out.push([])}else out.at(-1).push([x,cls])})}
+ const words=[];
+ for(const w of out){if(!w.length)continue;const letters=/[\u0621-\u063A\u0641-\u064A\u066E-\u06D3]/.test(w.map(x=>x[0]).join(''));
+  if(!letters&&words.length)words.at(-1).push([' ',''],...w);else words.push(w)}
+ return words.map(w=>w.map(([x,c])=>c?`<span class="${c}">${x}</span>`:x).join(''));
+}
+</script>
+<style>.w>small{font:400 .85rem/1.5 "Hind Siliguri",sans-serif;white-space:normal;max-width:240px;margin:auto}.w>.ar{display:block}#fab{width:46px;height:46px;left:10px;opacity:.8}</style></body></html>
