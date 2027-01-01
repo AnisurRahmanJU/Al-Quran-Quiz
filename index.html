@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#009688"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New&family=Noto+Naskh+Arabic&family=Lateef&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:"Uthmani";src:url("uthmani.otf") format("opentype");font-display:swap}
+@font-face{font-family:"Uthmani";src:url("uthmani.otf") format("opentype");unicode-range:U+0020,U+0030-0039,U+0621-063A,U+0640-0657,U+065C,U+065E,U+0660-0669,U+066E,U+0670-0671,U+06D6-06DE,U+06E0-06E2,U+06E4-06E9,U+06EC,U+200C-200F;font-display:swap}
 :root{--bg:#f8fafb;--card:#fff;--ink:#1d2527;--mute:#6b777a;--line:#e6ecee;--a:#009688;--b:#009688;--on:#fff;--hi:#cdeae7;--ar:"Uthmani";--size:2rem}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hind Siliguri",sans-serif}
 header{position:sticky;top:0;z-index:25;background:#fff;color:#1d2527;border-bottom:1px solid #e6ecee;padding:10px 12px;min-height:65px}
@@ -63,7 +63,7 @@ function bangla(t){
  return out;
 }
 const words=v=>v.words.filter(w=>w.char_type_name==='word');
-function apply(){const r=document.documentElement;r.dataset.t=opt.theme;r.style.setProperty('--ar',`"${opt.font}"`);r.style.setProperty('--size',opt.size+'rem');app.classList.toggle('nomean',opt.mean==='0')}
+function apply(){const r=document.documentElement;r.dataset.t=opt.theme;r.style.setProperty('--ar',`"${opt.font}","Amiri Quran"`);r.style.setProperty('--size',opt.size+'rem');app.classList.toggle('nomean',opt.mean==='0')}
 set.querySelectorAll('[data-k]').forEach(e=>{e.value=opt[e.dataset.k];e.onchange=()=>{opt[e.dataset.k]=e.value;ls('opt',opt);apply();if(e.dataset.k==='reciter'&&sur)load(sur.id)}});
 function stop(){run++;player.pause();player.onended=player.onerror=null;document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))}
 async function sound(u){if(!u)return;const c=await store(),hit=c&&await c.match(u);player.src=hit?URL.createObjectURL(await hit.blob()):u;await player.play()}
@@ -163,7 +163,7 @@ apply();
 </script><script>
 document.head.insertAdjacentHTML('beforeend',`<style>
 .mpage{direction:rtl;padding:10px 4px 90px}.line{display:flex;justify-content:center;align-items:center;white-space:nowrap;font-size:min(5.4vw,34px);line-height:2.1}
-.mw{cursor:pointer;border-radius:6px}.mw.on{background:var(--hi)}.end{font-family:Uthmani}
+.mw{cursor:pointer;border-radius:6px}.mw.on{background:var(--hi)}.end{font-family:Uthmani,"Amiri Quran"}
 .banner{border:3px double var(--a);border-radius:10px;background:var(--soft);text-align:center;font:1.7rem/2 Uthmani;margin:8px 0;box-shadow:inset 0 0 0 3px #c2185b55}
 .pnav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px;background:var(--card);border-top:1px solid var(--line)}
 #wd{width:min(94vw,520px);max-height:85vh;text-align:center}.seg{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:3px;background:var(--soft)}
@@ -268,7 +268,7 @@ header .t{flex:1;line-height:1.35}header .t b{font-size:1.1rem}header small{disp
 </style>`);
 const head=document.querySelector('header'),dark=matchMedia('(prefers-color-scheme: dark)');
 apply=()=>{const r=document.documentElement;r.removeAttribute('data-t');r.toggleAttribute('data-dark',opt.mode==='dark'||opt.mode==='system'&&dark.matches);
- r.style.setProperty('--a',opt.accent);r.style.setProperty('--ar',`"${opt.font}"`);r.style.setProperty('--size',opt.size+'rem');
+ r.style.setProperty('--a',opt.accent);r.style.setProperty('--ar',`"${opt.font}","Amiri Quran"`);r.style.setProperty('--size',opt.size+'rem');
  app.classList.toggle('nomean',opt.mean==='0');app.classList.toggle('nowbw',opt.wbw==='0');app.classList.toggle('nohl',opt.hl==='0');head.style.position=opt.bar==='1'?'sticky':'static'};
 dark.onchange=apply;
 function hijri(){
@@ -331,7 +331,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .w span span,.w .ar span{display:inline}.w .ar{white-space:nowrap;line-height:2}.w{padding:6px 14px;max-width:100%}.words{align-items:stretch;justify-content:flex-start}
 .box{box-shadow:0 3px 14px #0000000a}.box.on{background:var(--card)!important;border:2px solid var(--a)}
 .end{display:inline-grid;place-items:center;width:1.5em;height:1.5em;font:700 .55em "Hind Siliguri";vertical-align:middle;border:3px double var(--a);border-radius:38% 62%/62% 38%;background:var(--soft)}
-.mpage .end{all:unset;font-family:Uthmani;color:var(--a)}
+.mpage .end{all:unset;font-family:Uthmani,"Amiri Quran";color:var(--a)}
 .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:30px;margin-bottom:12px}.tabs button{flex:1;border:0;background:none;border-radius:30px;padding:10px 4px}
 .sc{display:flex;align-items:center;gap:14px;width:100%;border-radius:18px;padding:14px;margin:10px 0;text-align:left;box-shadow:0 3px 12px #0000000a}.sc div{flex:1;line-height:1.5}.sc small{display:block;color:var(--mute)}.sc em{font-style:normal;color:var(--a);background:var(--soft);padding:1px 8px;border-radius:8px;margin-right:8px}.sc>.ar{font-size:1.5rem}
 .dia{position:relative;width:46px;height:46px;flex:none;display:grid;place-items:center;font-weight:700}.dia:before,.dia:after{content:"";position:absolute;inset:4px;background:var(--soft);border:2px solid color-mix(in srgb,var(--a) 45%,transparent);border-radius:8px}.dia:after{transform:rotate(45deg);background:none}.dia i{font-style:normal;z-index:1}
@@ -447,7 +447,7 @@ home=async()=>{await home2();const l=ls('last'),t=app.querySelector('.tabs');if(
 home();
 </script><script>addEventListener("load",()=>{if(!app.innerHTML)home()})</script><script>
 document.head.insertAdjacentHTML('beforeend',`<style>
-.qc{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px #0000000f}.qc .ar{font-family:Uthmani;line-height:2.2;box-shadow:inset 0 0 0 1px var(--line)}.qc button{background:var(--card);border:1px solid var(--a);color:var(--a)}.qc input{border:1px solid var(--line)}
+.qc{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px #0000000f}.qc .ar{font-family:Uthmani,"Amiri Quran";line-height:2.2;box-shadow:inset 0 0 0 1px var(--line)}.qc button{background:var(--card);border:1px solid var(--a);color:var(--a)}.qc input{border:1px solid var(--line)}
 .hero{background:var(--card);border:1px solid var(--line);box-shadow:0 3px 14px #0000000a}.opts .opts b{background:var(--card)}
 .vw.said,button.w.said{background:#d7f3dd!important;color:#0d3b1e}.vw.miss,button.w.miss{background:#fde0e0!important;color:#4a1111}.vw.next,button.w.next{box-shadow:0 0 0 2px var(--a)}
 .acts{flex-wrap:wrap;justify-content:flex-end}.mic-on{background:#dc2626!important;color:#fff!important}.heard{color:var(--mute);direction:rtl;font-size:1.1rem;min-height:1.4em;margin:4px 0}
@@ -531,4 +531,4 @@ home();
 </script><script>
 document.head.insertAdjacentHTML('beforeend','<style>.bnav,.pnav{z-index:20}#fab{z-index:19}#fab{bottom:84px}</style>');
 if('caches' in window)caches.keys().then(k=>k.filter(n=>n.startsWith('quran-shell-v')&&+n.slice(13)<10).forEach(n=>caches.delete(n))).catch(()=>{});
-</script></body></html>
+</script><style>.acts{flex-wrap:nowrap;gap:3px}.acts button{min-width:0;padding:5px 7px}.acts b{width:30px;height:30px;line-height:30px;flex:none}</style></body></html>
