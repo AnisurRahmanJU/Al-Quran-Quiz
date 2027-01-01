@@ -593,5 +593,15 @@ document.addEventListener('click',e=>{
 // যে আয়াত বাজছে তার প্লে আইকন বদলায়, সেখান থেকেই বন্ধ করা যায়
 new MutationObserver(ms=>ms.forEach(m=>{const t=m.target;if(!t.classList.contains('box'))return;const i=t.querySelector('[data-a="play"] i');if(i){const c=t.classList.contains('on')?'fa-solid fa-stop':'fa-solid fa-play';if(i.className!==c)i.className=c}})).observe(app,{subtree:true,attributes:true,attributeFilter:['class']});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a="play"]');if(b?.closest('.box')?.classList.contains('on')){e.stopPropagation();e.preventDefault();stop()}},true);
+// আয়াত শেষ হলে বা বদলালে শব্দের হাইলাইট মুছে যায়
+follow=(v,els,me)=>{
+  const src=player.src,box=els?.[0]?.closest('.box');
+  const tick=()=>{
+    const done=me!==run||player.ended||player.src!==src,ms=player.currentTime*1000+50;let i=-1;
+    if(!done)for(const g of v.audio?.segments||[])if(ms>=+g.at(-2))i=+g.at(-3)-1;
+    els?.forEach((e,j)=>e.classList.toggle('on',j===i));box?.querySelectorAll('.vw').forEach((e,j)=>e.classList.toggle('on',j===i));
+    if(!done)requestAnimationFrame(tick)};
+  tick();
+};
 })();
 </script></body></html>
