@@ -5,7 +5,7 @@
 <style>
 @font-face{font-family:"Uthmani";src:url("uthmani.otf") format("opentype");unicode-range:U+0020,U+0030-0039,U+0621-063A,U+0640-0657,U+065C,U+065E,U+0660-0669,U+066E,U+0670-0671,U+06D6-06DE,U+06E0-06E2,U+06E4-06E9,U+06EC,U+200C-200F;font-display:swap}
 :root{--bg:#f8fafb;--card:#fff;--ink:#1d2527;--mute:#6b777a;--line:#e6ecee;--a:#009688;--b:#009688;--on:#fff;--hi:#cdeae7;--ar:"Uthmani";--size:2rem}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hind Siliguri",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hind Siliguri","Noto Sans Bengali",sans-serif}
 header{position:sticky;top:0;z-index:25;background:#fff;color:#1d2527;border-bottom:1px solid #e6ecee;padding:10px 12px;min-height:65px}
 main{max-width:760px;margin:auto;padding:14px}
 button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
@@ -357,6 +357,7 @@ async function madani(id,data,boxes){
    const ws=words(v),box=boxes[i++];if(!box?.isConnected)return;if(ws.length!==words(data[i-1]).length)continue;
    const spans=[];for(const w of ws){const pn=w.page_number||w.v2_page||v.page_number,f=await pageFont(pn);spans.push(`<span class="vw f${pn}" style="font-family:${f}">${w.code_v2}</span>`)}
    box.querySelector('.verse').innerHTML=spans.join(' ')+` <span class="end">${bn(v.verse_number)}</span>`;
+    box.querySelectorAll('button.w .ar').forEach((e,j)=>{if(spans[j]){e.classList.remove('am');e.innerHTML=spans[j].replace('vw ','vg ')}});
   }
   p=d.pagination.next_page;
  }}catch{}
@@ -542,4 +543,50 @@ function tsplit(v){
  return words.map(w=>w.map(([x,c])=>c?`<span class="${c}">${x}</span>`:x).join(''));
 }
 </script>
-<style>.w>small{font:400 .85rem/1.5 "Hind Siliguri",sans-serif;white-space:normal;max-width:240px;margin:auto}.w>.ar{display:block}#fab{width:46px;height:46px;left:10px;opacity:.8}</style></body></html>
+<style>.w>small{font:400 .85rem/1.5 "Hind Siliguri","Noto Sans Bengali",sans-serif;white-space:normal;max-width:240px;margin:auto}.w>.ar{display:block}#fab{width:46px;height:46px;left:10px;opacity:.8}</style><style>.ar.am,.am .ar{font-family:"Amiri Quran",serif!important}button.playing{outline:2px solid var(--a)}</style>
+<script>
+// তাজবীদের রং মূল শব্দের অক্ষরে বসানো হয়, তাই অক্ষর ভাঙে না
+const BASE=/[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]/;
+const norm=c=>'أإآٱ'.includes(c)?'ا':c==='ى'||c==='ی'?'ي':c;
+function clusters(text,cls,out){for(const ch of text){if(BASE.test(ch))out.push({k:norm(ch),t:ch,c:cls});else if(out.length){const l=out.at(-1);l.t+=ch;l.c||=cls}}return out}
+tsplit=v=>{
+  const d=document.createElement('div');d.innerHTML=taj(v);const src=[],it=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);
+  for(let t;t=it.nextNode();)clusters(t.data,t.parentNode===d?'':t.parentNode.className,src);
+  const W=words(v).map(w=>{const a=clusters(w.text_uthmani,'',[]);return{text:w.text_uthmani,a}}),dst=W.flatMap(w=>w.a),n=dst.length,m=src.length;
+  const L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=dst[i].k===src[j].k?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  for(let i=0,j=0;i<n&&j<m;){if(dst[i].k===src[j].k){dst[i++].c=src[j++].c}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return W.map(w=>{let h='',p=0;for(const x of w.a){const at=w.text.indexOf(x.t,p);if(at<0)return w.text;h+=w.text.slice(p,at)+(x.c?`<span class="${x.c}">${x.t}</span>`:x.t);p=at+x.t.length}return h+w.text.slice(p)});
+};
+// Uthmani ফন্টে না থাকা চিহ্ন থাকলে পুরো শব্দ এক ফন্টে দেখানো হয়
+const ODD=/[\u0658-\u065B\u065D\u065F\u0672-\u06D5\u06DF\u06E3\u06E5\u06E6\u06EA\u06EB\u06ED-\u06FF]/;
+const mark=()=>app.querySelectorAll('.w>.ar,.qc>.ar').forEach(e=>{if(!e.querySelector('.vg')&&ODD.test(e.textContent))e.classList.add('am')});
+new MutationObserver(mark).observe(app,{childList:true,subtree:true});
+// কুইজেও আয়াতের একই ফন্ট ও তাজবীদ
+const quiz0=quiz;
+quiz=async q=>{
+  quiz0(q);if(q.i>=q.ids.length||opt.taj!=='1'||opt.font!=='Uthmani')return;
+  const el=app.querySelector('.qc>.ar'),w=all_()[q.ids[q.i]];
+  const vi=V.findIndex(v=>words(v).some(x=>wurl(x)===w.u));if(vi<0||!el)return;
+  try{const j=words(V[vi]).findIndex(x=>wurl(x)===w.u),d=await json(`${Q}/verses/by_chapter/${sur.id}?words=true&mushaf=19&word_fields=code_v2&per_page=50&page=${Math.floor(vi/50)+1}`);
+    const v=d.verses[vi%50],ws=words(v),g=ws[j];if(ws.length!==words(V[vi]).length)return;
+    const pn=g.page_number||g.v2_page||v.page_number,f=await pageFont(pn);
+    if(el.isConnected){el.classList.remove('am');el.innerHTML=`<span class="vg f${pn}" style="font-family:${f}">${g.code_v2}</span>`}}catch{}
+};
+// প্লে বাটন: আবার চাপলে বন্ধ
+let last=null,on=null;
+function idle(){if(!on)return;on.classList.remove('playing');const i=on.querySelector('i');if(i&&on.dataset.ic)i.className=on.dataset.ic;on=null}
+const stop0=stop;stop=()=>{stop0();idle()};
+const sound0=sound;sound=async u=>{const me=run;await sound0(u);if(me!==run&&!on)player.pause()};
+const seq0=seq;
+seq=async list=>{
+  const done=seq0(list),me=run;on=last?.isConnected?last:null;
+  if(on){on.classList.add('playing');const i=on.querySelector('i');if(i){on.dataset.ic=i.className;i.className='fa-solid fa-stop'}}
+  await done;if(me===run)idle();
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b===on){e.stopPropagation();e.preventDefault();stop();return}
+  if(b.matches('[data-a="play"],[data-a="wbw"],[data-u],[data-p],[data-w],#all,#wall,#ps,#hear'))last=b;
+},true);
+</script></body></html>
