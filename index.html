@@ -320,12 +320,7 @@ set.innerHTML=`<div class="row"><form method="dialog"><button class="r" aria-lab
 <section><h4>অ্যাপ থিম</h4><div class="seg2">${[['light','Light'],['dark','Dark'],['system','System']].map(x=>`<button data-m="${x[0]}">${x[1]}</button>`).join('')}</div><h4>Accent Color</h4><div class="dots">${'009688 1e88e5 7c3aed f97316 16a34a dc2626 e11d48 d97706 4f46e5 0891b2 475569 78350f'.split(' ').map(c=>`<button data-col="#${c}" style="background:#${c}" aria-label="#${c}"></button>`).join('')}</div></section>
 <section><h4>কুরআন স্টাইল</h4>${sw('taj','তাজউইদ')}${old}</section>
 <section>${sw('wbw','শব্দে শব্দে')}${sw('hl','শব্দে শব্দে হাইলাইট')}${sw('bar','উপরের টুলবার')}${sw('scroll','তিলাওয়াতের সাথে স্ক্রল করুন')}</section>`;
-const sync=()=>{
- const m=mush(),show=!!(m?on:app.querySelector('.verse')),bar=$('rcbar');
- bar.hidden=!show;document.body.classList.toggle('rc',show);
- const nav=[...document.querySelectorAll('.bnav,.pnav')].find(e=>e.offsetHeight);
- bar.style.bottom=(nav?nav.offsetHeight:0)+'px';
-};
+const sync=()=>{set.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b.dataset.m===opt.mode));set.querySelectorAll('[data-col]').forEach(b=>b.textContent=b.dataset.col===opt.accent?'✓':'')};
 const put=(k,v)=>{opt[k]=v;ls('opt',opt);apply();sync();if(k==='reciter'&&sur)load(sur.id);else if(k==='taj'&&app.querySelector('.hero'))read()};
 set.querySelectorAll('[data-k]').forEach(e=>{e.value=opt[e.dataset.k];e.onchange=()=>put(e.dataset.k,e.value)});
 set.querySelectorAll('[data-c]').forEach(e=>{e.checked=opt[e.dataset.c]==='1';e.onchange=()=>put(e.dataset.c,e.checked?'1':'0')});
@@ -815,7 +810,12 @@ window.addEventListener('click',e=>{
  const w=e.target.closest('.mw'),b=!mush()&&e.target.closest('.verse')?.closest('.box');
  if(w||b){e.stopPropagation();from(w?w.dataset.k:b.id)}
 },true);
-const sync=()=>{const show=!!app.querySelector('.mpage,.verse');$('rcbar').hidden=!show;document.body.classList.toggle('rc',show)};
+const sync=()=>{
+ const m=mush(),show=!!(m?on:app.querySelector('.verse')),bar=$('rcbar');
+ bar.hidden=!show;document.body.classList.toggle('rc',show);
+ const nav=[...document.querySelectorAll('.bnav,.pnav')].find(e=>e.offsetHeight);
+ bar.style.bottom=(nav?nav.offsetHeight:0)+'px';
+};
 new MutationObserver(()=>{if(on)end();else say('তিলাওয়াত করতে মাইক চাপুন');sync()}).observe(app,{childList:true});sync();
 window.rcTest=judge;
 })();
