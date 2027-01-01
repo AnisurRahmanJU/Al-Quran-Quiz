@@ -1,5 +1,5 @@
-const C='quran-shell-v3';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','uthmani.otf'])));self.skipWaiting()});
+const C='quran-shell-v4';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','uthmani.otf','mushaf.js','ui.js'])));self.skipWaiting()});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||!(u.origin===location.origin||u.host.startsWith('fonts.')))return;
