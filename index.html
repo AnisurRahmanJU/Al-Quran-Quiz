@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>শব্দে কুরআন: পড়ুন, শুনুন, কুইজ খেলুন</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f7f5;--card:#fff;--ink:#10302b;--mute:#54706a;--line:#cfded9;--main:#0d6b58;--on:#fff;--ok:#cdeed5;--no:#f8d3d3}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1a18;--card:#152623;--ink:#e4f0ec;--mute:#94b0a9;--line:#2a423d;--main:#55c3a7;--on:#06211b;--ok:#1d4d31;--no:#5a2a2a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hind Siliguri",sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1{margin:8px 0;font-size:1.5rem}h1 a{color:inherit;text-decoration:none}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+button{cursor:pointer}button.p{background:var(--main);color:var(--on);border-color:var(--main)}
+input{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.list button{display:flex;justify-content:space-between;width:100%;margin:6px 0;text-align:left}
+.ar{font-family:"Amiri Quran",serif;direction:rtl}
+.ayah{border-bottom:1px solid var(--line);padding:16px 0}
+.words{display:flex;direction:rtl;flex-wrap:wrap;gap:6px}
+.w{border:0;background:none;text-align:center;padding:4px 8px}
+.w .ar{display:block;font-size:1.9rem;line-height:2}
+.w small{display:block;direction:ltr;color:var(--mute)}
+.on{background:var(--ok)!important}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center}
+.q .ar{font-size:3.2rem;line-height:2}
+.opts{display:grid;gap:8px}.ok{background:var(--ok)}.no{background:var(--no)}
+progress{width:100%;accent-color:var(--main)}
+.mute{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1><a href="#">শব্দে কুরআন</a></h1>
+<div id="app"></div>
+<p class="mute">তথ্য ও অডিও: Quran.com। অনুবাদ: তাইসিরুল কুরআন।</p>
+</main>
+<script>
+const API='https://api.quran.com/api/v4';
+const app=document.getElementById('app'), player=new Audio(), cache={};
+let chapters=[], surah, verses, token=0;
+const bn=n=>Number(n).toLocaleString('bn-BD',{useGrouping:false});
+const esc=s=>String(s??'').replace(/<sup[^>]*>.*?<\/sup>/g,'').replace(/<[^>]+>/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const url=(u,base)=>/^https?:/.test(u)?u:u.startsWith('//')?'https:'+u:base+u;
+function stop(){player.pause();player.onended=null}
+function play(src,done){stop();player.src=src;player.onended=done||null;player.play().catch(()=>{})}
+async function download(src,name,b){
+  const label=b.textContent;b.disabled=true;b.textContent='ডাউনলোড হচ্ছে…';
+  const a=document.createElement('a');a.download=name;
+  try{const r=await fetch(src);if(!r.ok)throw Error();a.href=URL.createObjectURL(await r.blob())}
+  catch{a.href=src;a.target='_blank'}
+  document.body.append(a);a.click();a.remove();
+  b.disabled=false;b.textContent=label;
+}
+async function get(path){const r=await fetch(API+path);if(!r.ok)throw Error(r.status);return r.json()}
+function fail(retry){app.innerHTML='<p>তথ্য আনা যায়নি। ইন্টারনেট সংযোগ দেখুন। Claude-এর প্রিভিউতে এটি চলবে না, ফাইলটি ডাউনলোড করে বা হোস্ট করে খুলুন।</p><button class="p" id="re">আবার চেষ্টা</button>';document.getElementById('re').onclick=retry}
+
+async function home(){
+  const t=++token;stop();app.innerHTML='লোড হচ্ছে…';
+  try{if(!chapters.length)chapters=(await get('/chapters?language=bn')).chapters}catch{return fail(home)}
+  if(t!==token)return;
+  app.innerHTML='<input id="s" placeholder="সূরার নাম বা নম্বর লিখুন" aria-label="সূরা খুঁজুন"><div class="list" id="l"></div>';
+  const draw=q=>{l.innerHTML=chapters.filter(c=>!q||(c.id+' '+bn(c.id)+' '+c.name_simple+' '+c.translated_name.name).toLowerCase().includes(q.toLowerCase())).map(c=>`<button data-id="${c.id}"><span>${bn(c.id)}. ${esc(c.name_simple)} <span class="mute">${esc(c.translated_name.name)}, ${bn(c.verses_count)} আয়াত</span></span><span class="ar">${c.name_arabic}</span></button>`).join('')};
+  const l=document.getElementById('l');draw('');
+  document.getElementById('s').oninput=e=>draw(e.target.value);
+  l.onclick=e=>{const b=e.target.closest('[data-id]');if(b)open_(+b.dataset.id)};
+}
+
+async function open_(id){
+  const t=++token;stop();surah=chapters[id-1];app.innerHTML='সূরা লোড হচ্ছে…';
+  try{
+    if(!cache[id]){
+      let all=[],page=1;
+      while(page){
+        const d=await get(`/verses/by_chapter/${id}?language=bn&words=true&word_fields=text_uthmani&translations=161&audio=7&per_page=50&page=${page}`);
+        all=all.concat(d.verses);page=d.pagination.next_page;
+        if(t!==token)return;
+      }
+      cache[id]=all;
+    }
+  }catch{return fail(()=>open_(id))}
+  if(t!==token)return;
+  verses=cache[id];reader();scrollTo(0,0);
+}
+
+const words=()=>verses.flatMap(v=>v.words.filter(w=>w.char_type_name==='word').map(w=>({ar:w.text_uthmani||w.text,mean:w.translation?.text||'',audio:w.audio_url,key:v.verse_key,ayah:v.verse_number})));
+
+function head(){return `<div class="row"><button onclick="home()">সূরা তালিকা</button><button onclick="reader()">পড়ুন</button><button class="p" onclick="setup()">শব্দ কুইজ</button></div><h2>${bn(surah.id)}. ${esc(surah.name_simple)} <span class="ar">${surah.name_arabic}</span></h2>`}
+
+function reader(){
+  stop();
+  app.innerHTML=head()+'<div class="row"><button class="p" id="all">পুরো সূরা শুনুন</button><button id="halt">থামান</button><button id="dl">পুরো সূরার অডিও ডাউনলোড</button></div>'+verses.map((v,i)=>`<div class="ayah" id="a${i}"><div class="row"><b>${bn(v.verse_number)}</b><button data-v="${i}">আয়াত শুনুন</button><button data-d="${i}">ডাউনলোড</button></div><div class="words">${v.words.filter(w=>w.char_type_name==='word').map(w=>`<button class="w" data-a="${w.audio_url||''}"><span class="ar">${w.text_uthmani||w.text}</span><small>${esc(w.translation?.text)}</small></button>`).join('')}</div><p>${esc(v.translations?.[0]?.text)}</p></div>`).join('');
+  const verse=(i,next)=>{
+    document.querySelectorAll('.ayah').forEach(e=>e.classList.remove('on'));
+    const v=verses[i];if(!v?.audio)return;
+    const el=document.getElementById('a'+i);el.classList.add('on');
+    if(next)el.scrollIntoView({block:'nearest'});
+    play(url(v.audio.url,'https://verses.quran.com/'),()=>{el.classList.remove('on');if(next)verse(i+1,true)});
+  };
+  document.getElementById('all').onclick=()=>verse(0,true);
+  document.getElementById('halt').onclick=stop;
+  document.getElementById('dl').onclick=async e=>{
+    const b=e.target, id=surah.id;
+    try{const d=await get('/chapter_recitations/7/'+id);await download(d.audio_file.audio_url,`surah-${id}.mp3`,b)}
+    catch{b.textContent='পাওয়া যায়নি, আবার চাপুন'}
+  };
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const v=verses[+b.dataset.d];if(v.audio)download(url(v.audio.url,'https://verses.quran.com/'),`ayah-${v.verse_key.replace(':','-')}.mp3`,b)});
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>verse(+b.dataset.v));
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>b.dataset.a&&play(url(b.dataset.a,'https://audio.qurancdn.com/')));
+}
+
+function setup(){
+  stop();
+  const all=words(), s=load('quiz'+surah.id), n=surah.verses_count;
+  app.innerHTML=head()+`<div class="q"><p>এই সূরার ${bn(all.length)}টি শব্দ পর পর আসবে।</p><div class="row"><label>আয়াত <input id="f" type="number" min="1" max="${n}" value="1" style="width:90px"></label><label>থেকে <input id="t" type="number" min="1" max="${n}" value="${n}" style="width:90px"></label></div><div class="row"><button class="p" id="go">কুইজ শুরু করুন</button>${s?'<button id="cont">আগের জায়গা থেকে খেলুন</button>':''}</div></div>`;
+  document.getElementById('go').onclick=()=>{
+    const a=+document.getElementById('f').value,b=+document.getElementById('t').value;
+    const ids=all.map((w,i)=>w.ayah>=a&&w.ayah<=b?i:-1).filter(i=>i>=0);
+    if(ids.length)quiz({ids,i:0,score:0,wrong:[]});
+  };
+  if(s)document.getElementById('cont').onclick=()=>quiz(s);
+}
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function quiz(st){
+  stop();
+  const all=words();
+  if(st.i>=st.ids.length){
+    save('quiz'+surah.id,null);
+    app.innerHTML=head()+`<div class="q"><h2>ফলাফল: ${bn(st.ids.length)}টির মধ্যে ${bn(st.score)}টি সঠিক</h2>${st.wrong.length?`<button class="p" id="again">ভুল ${bn(st.wrong.length)}টি আবার খেলুন</button>`:'<p>সবগুলো সঠিক হয়েছে।</p>'}</div>`;
+    const a=document.getElementById('again');if(a)a.onclick=()=>quiz({ids:st.wrong,i:0,score:0,wrong:[]});
+    return;
+  }
+  const w=all[st.ids[st.i]];
+  let pool=[...new Set(all.map(x=>x.mean))].filter(m=>m&&m!==w.mean);
+  if(pool.length<3)pool=pool.concat(['আল্লাহ','মানুষ','আকাশ','পৃথিবী'].filter(m=>m!==w.mean&&!pool.includes(m)));
+  const opts=shuffle([w.mean,...shuffle(pool).slice(0,3)]);
+  app.innerHTML=head()+`<progress max="${st.ids.length}" value="${st.i}"></progress><p class="mute">শব্দ ${bn(st.i+1)} / ${bn(st.ids.length)}, সঠিক ${bn(st.score)}, আয়াত ${bn(w.ayah)}</p><div class="q"><div class="ar">${w.ar}</div><button id="hear">উচ্চারণ শুনুন</button><p>এই শব্দের অর্থ কী?</p><div class="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div class="row" id="next"></div></div>`;
+  const hear=()=>w.audio&&play(url(w.audio,'https://audio.qurancdn.com/'));
+  document.getElementById('hear').onclick=hear;hear();
+  const btns=[...app.querySelectorAll('.opts button')];
+  btns.forEach((b,k)=>b.onclick=()=>{
+    const right=opts[k]===w.mean;
+    btns.forEach((x,j)=>{x.disabled=true;if(opts[j]===w.mean)x.className='ok'});
+    if(right)st.score++;else{b.className='no';st.wrong.push(st.ids[st.i])}
+    st.i++;save('quiz'+surah.id,st);
+    const nx=document.createElement('button');nx.className='p';nx.textContent=st.i<st.ids.length?'পরের শব্দ':'ফলাফল দেখুন';
+    nx.onclick=()=>quiz(st);document.getElementById('next').append(nx);nx.focus();
+  });
+}
+home();
+</script>
+</body>
+</html>
