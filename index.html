@@ -604,4 +604,33 @@ follow=(v,els,me)=>{
   tick();
 };
 })();
-</script><style>#app .dev{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}</style></body></html>
+</script><style>#app .dev{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}</style><script>
+(()=>{
+let busy=false,msg=localStorage.getItem('allOff')?'✓ সব সূরা ও কুইজ অফলাইনে সেভ আছে':'একবার সেভ করলে ইন্টারনেট ছাড়াই সূরা পড়া ও কুইজ খেলা যাবে';
+const say=t=>{msg=t;const e=document.getElementById('offmsg');if(e)e.textContent=t};
+const add=()=>{const t=app.querySelector('.tabs');if(!t||app.querySelector('#offall'))return;
+  t.insertAdjacentHTML('beforebegin',`<button class="inst" id="offall"><i class="fa-solid fa-cloud-arrow-down"></i> অফলাইনে ব্যবহারের জন্য সেভ করুন</button><p id="offmsg" class="dev" style="padding:0;margin:0 0 10px">${msg}</p>`);
+  document.getElementById('offall').onclick=run};
+async function run(){
+  if(busy)return;const c=await store();
+  if(!c){say('অফলাইন সেভের জন্য https লিংক থেকে খুলুন।');return}
+  busy=true;navigator.storage?.persist?.();let bad=0;
+  const keep=async u=>{if(!await c.match(u))await c.add(u)};
+  say('সেভ শুরু হচ্ছে…');
+  try{
+    await c.put(Q+'/chapters?language=bn',new Response(JSON.stringify({chapters})));
+    const files=['./','uthmani.otf','morph.json',...[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>l.href),...performance.getEntriesByType('resource').map(r=>r.name).filter(u=>/fonts\.g|cdnjs|tarteel/.test(u))];
+    for(const u of new Set(files))try{const r=await fetch(u);if(!r.ok)throw 0}catch{bad++}
+    for(let id=1;id<=114;id++){
+      say(`সেভ হচ্ছে: সূরা ${bn(id)} / ${bn(114)}`);
+      try{if(!await c.match(dkey(id)))await c.put(dkey(id),new Response(JSON.stringify(await surahData(id))));
+        await keep(`${Q}/quran/translations/213?chapter_number=${id}`);ls('off'+id,1)}catch{bad++}
+    }
+  }catch{bad++}
+  busy=false;
+  if(bad){localStorage.removeItem('allOff');say(`${bn(bad)}টি অংশ সেভ হয়নি। ইন্টারনেট দেখে আবার চাপুন।`)}
+  else{localStorage.setItem('allOff','1');say('✓ সব সূরা ও কুইজ অফলাইনে সেভ হয়েছে')}
+}
+new MutationObserver(add).observe(app,{childList:true,subtree:true});add();
+})();
+</script></body></html>
