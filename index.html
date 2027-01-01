@@ -748,4 +748,67 @@ read=()=>{
 };
 })();
 </script><script src="salat.js"></script><script src="compus.js"></script>
+<script>
+(()=>{
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const norm=t=>t.replace(/[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A\u0670]/g,'');
+const forms=t=>{const n=norm(t);return[n.replace(/\u0670/g,''),n.replace(/[وي]\u0670/g,'ا').replace(/\u0670/g,'ا')]};
+const G=['سصث','تط','ذزظ','دض','هحخ','ءعاؤئ','كق','غخ'];
+const soft=s=>[...s].map(c=>{const i=G.findIndex(g=>g.includes(c));return i<0?c:i}).join('');
+const judge=(exp,said)=>{const f=forms(exp),h=norm(said).replace(/\u0670/g,'');return f.includes(h)?'ok':f.some(x=>x.length===h.length&&soft(x)===soft(h))?'mk':'no'};
+const HOW={'ا':'হামযা/আলিফ: কণ্ঠনালীর শুরু থেকে','ء':'কণ্ঠনালীর শুরু (বুকের দিক) থেকে','ه':'কণ্ঠনালীর শুরু থেকে হালকা শ্বাসসহ','ع':'কণ্ঠনালীর মাঝখান চেপে','ح':'কণ্ঠনালীর মাঝখান থেকে পরিষ্কার শ্বাসের সাথে','غ':'কণ্ঠনালীর শেষ (মুখের দিক) থেকে, মোটা স্বরে','خ':'কণ্ঠনালীর শেষ থেকে, খসখসে ও মোটা','ق':'জিহ্বার গোড়া ওপরের নরম তালুতে, মোটা স্বরে','ك':'জিহ্বার গোড়ার একটু সামনে, চিকন স্বরে','س':'জিহ্বার আগা সামনের নিচের দাঁতের কাছে, চিকন শিস','ص':'س এর জায়গা থেকে, জিহ্বা উঁচু করে মোটা শিস','ث':'জিহ্বার আগা ওপরের দাঁতের আগায়, নরম','ذ':'জিহ্বার আগা ওপরের দাঁতের আগায়, আওয়াজসহ নরম','ظ':'ذ এর জায়গা থেকে, মোটা স্বরে','ز':'জিহ্বার আগা নিচের দাঁতের কাছে, আওয়াজসহ শিস','ت':'জিহ্বার আগা ওপরের দাঁতের গোড়ায়, চিকন','ط':'ت এর জায়গা থেকে, মোটা ও জোরালো','د':'জিহ্বার আগা ওপরের দাঁতের গোড়ায়, আওয়াজসহ','ض':'জিহ্বার পাশ ওপরের মাড়ির দাঁতে লাগিয়ে, মোটা'};
+const C={ok:'#15803d',no:'#dc2626',mk:'#92572b'};
+document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute">${Object.entries(C).map(([k,c])=>`<filter id="rc-${k}"><feFlood flood-color="${c}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`).join('')}</svg><div id="rcbar" hidden><span id="rcmsg">তিলাওয়াত করতে মাইক চাপুন</span><button id="rcmic" aria-label="মাইক্রোফোন"><i class="fa-solid fa-microphone"></i></button></div>`);
+document.head.insertAdjacentHTML('beforeend',`<style>#rcbar{position:fixed;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:24;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:40px;box-shadow:0 4px 16px #0002}#rcbar[hidden]{display:none}#rcmsg{flex:1;font-size:.85rem}#rcmic{width:48px;height:48px;border:0;border-radius:50%;background:var(--a);color:#fff;font-size:1.2rem}#rcmic.live{background:#dc2626}body.rc #app{padding-bottom:140px}.mw[data-rc],.verse [data-rc]{filter:url(#rc-ok)}.mw[data-rc=no],.verse [data-rc=no]{filter:url(#rc-no)}.mw[data-rc=mk],.verse [data-rc=mk]{filter:url(#rc-mk)}</style>`);
+const $=id=>document.getElementById(id),say=t=>$('rcmsg').textContent=t;
+let on=false,rec,list=[],at=0;
+const mush=()=>app.querySelector('.mpage');
+const keys=()=>mush()?[...new Set([...app.querySelectorAll('.mw')].map(e=>e.dataset.k))]:[...app.querySelectorAll('.verse')].map(e=>e.closest('.box').id);
+function ayah(k){
+ if(mush())return[...app.querySelectorAll(`.mw[data-k="${k}"]`)].map(el=>({el,t:wd.words[k].find(w=>w.position===+el.dataset.j).text_uthmani}));
+ const el=$(k).querySelector('.verse'),ws=words(V[+k.slice(1)]);
+ el.innerHTML=ws.map(w=>`<span style="display:inline-block">${w.text_uthmani}</span>`).join(' ');
+ return[...el.children].map((e,i)=>({el:e,t:ws[i].text_uthmani}));
+}
+function from(k){const all=keys();list=all.slice(all.indexOf(k)).flatMap(ayah);at=0;list.forEach(x=>delete x.el.dataset.rc);list[0]?.el.scrollIntoView({block:'center'})}
+function mark(x,r,heard){x.el.dataset.rc=r;x.el.rcv={t:x.t,heard,r}}
+function hear(text){
+ for(const h of text.split(/\s+/).filter(Boolean)){
+  if(at>=list.length)break;
+  let k=[0,1,2].find(i=>list[at+i]&&judge(list[at+i].t,h)!=='no');
+  if(k===undefined){
+   if(at&&judge(list[at-1].t,h)!=='no')continue;
+   mark(list[at++],'no',h);continue}
+  while(k--)mark(list[at++],'no','');
+  mark(list[at],judge(list[at].t,h),h);at++;
+ }
+ list[Math.min(at,list.length-1)]?.el.scrollIntoView({block:'nearest'});
+ if(at>=list.length)end('তিলাওয়াত শেষ। রঙিন শব্দে চাপুন।');
+}
+function listen(){
+ rec=new SR();rec.lang='ar-SA';rec.interimResults=false;
+ rec.onresult=e=>{if(on)hear(e.results[e.results.length-1][0].transcript)};
+ rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')end(e.error==='not-allowed'?'মাইক্রোফোনের অনুমতি দিন':e.error==='network'?'ইন্টারনেট সংযোগ দরকার':'মাইক চালু করা যায়নি')};
+ rec.onend=()=>{if(on)try{listen()}catch{end('মাইক বন্ধ হয়ে গেছে')}};
+ rec.start();
+}
+function end(msg){on=false;rec?.abort();$('rcmic').classList.remove('live');say(msg||'তিলাওয়াত করতে মাইক চাপুন')}
+$('rcmic').onclick=()=>{
+ if(on)return end();
+ if(!SR)return say('এই ব্রাউজারে ভয়েস চেনা যায় না। Chrome-এ খুলুন।');
+ stop();on=true;from(keys()[0]);$('rcmic').classList.add('live');say('শুনছি… অন্য আয়াত থেকে পড়তে সেটিতে চাপুন');listen();
+};
+window.addEventListener('click',e=>{
+ const m=e.target.closest('[data-rc]');
+ if(m&&!on){e.stopPropagation();const{t,heard,r}=m.rcv,L=[...new Set([...norm(t)].filter(c=>HOW[c]))];
+  wd.innerHTML=`<div class="ar">${t}</div><p><b>${r==='ok'?'শব্দ মিলেছে':r==='mk'?'মাখরাজ পরীক্ষা করুন':'শব্দ মেলেনি'}</b></p><p>আপনি বলেছেন: <span class="ar">${heard?esc(heard):'(বাদ পড়েছে)'}</span></p>${r==='ok'?'':'<p>উচ্চারণের নিয়ম:</p>'+L.map(c=>`<p><span class="ar">${c}</span> ${HOW[c]}</p>`).join('')}<form method="dialog"><button class="p">বন্ধ</button></form>`;wd.showModal();return}
+ if(!on)return;
+ const w=e.target.closest('.mw'),b=!mush()&&e.target.closest('.verse')?.closest('.box');
+ if(w||b){e.stopPropagation();from(w?w.dataset.k:b.id)}
+},true);
+const sync=()=>{const show=!!app.querySelector('.mpage,.verse');$('rcbar').hidden=!show;document.body.classList.toggle('rc',show)};
+new MutationObserver(()=>{if(on)end();else say('তিলাওয়াত করতে মাইক চাপুন');sync()}).observe(app,{childList:true});sync();
+window.rcTest=judge;
+})();
+</script>
 </body></html>
