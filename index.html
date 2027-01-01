@@ -195,7 +195,7 @@ async function showPage(p){
  for(const line of Object.values(lines)){
   const{w,v}=line[0];
   if(w.position===1&&v.verse_number===1){const ch=chapters[+v.verse_key.split(':')[0]-1];html+=`<div class="banner">سُورَةُ ${ch.name_arabic}</div>`+(ch.bismillah_pre?'<div class="line" style="font-family:Uthmani">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':'')}
-  html+='<div class="line">'+line.map(({w,v})=>w.char_type_name==='end'?`<span class="end">${w.text_uthmani}</span>`:`<span class="mw f${pg}" data-k="${v.verse_key}" data-j="${w.position}" style="font-family:${font||'Uthmani'}">${font?w.code_v2:w.text_uthmani+' '}</span>`).join('')+'</div>';
+  html+='<div class="line">'+line.map(({w,v})=>w.char_type_name==='end'?`<span class="end" data-k="${v.verse_key}">${w.text_uthmani}</span>`:`<span class="mw f${pg}" data-k="${v.verse_key}" data-j="${w.position}" style="font-family:${font||'Uthmani'}">${font?w.code_v2:w.text_uthmani+' '}</span>`).join('')+'</div>';
  }
  const first=+data[0].verse_key.split(':')[0];
  app.innerHTML=`<div class="row"><select id="sj">${chapters.map(c=>`<option value="${c.id}" ${c.id===first?'selected':''}>${bn(c.id)}. ${esc(c.name_simple)}</option>`).join('')}</select><button class="p" id="pp"><i class="fa-solid fa-play"></i> পৃষ্ঠা</button><button class="p" id="ps"><i class="fa-solid fa-play"></i> সূরা</button><button id="px"><i class="fa-solid fa-stop"></i></button></div>${font?'':'<p>তাজবীদ ফন্ট লোড হয়নি, সাধারণ লেখা দেখানো হচ্ছে।</p>'}<div class="mpage">${html}</div><div class="pnav"><button id="nxt">‹ পরবর্তী</button><button id="jump">পৃষ্ঠা ${bn(pg)}</button><button id="prv">পূর্ববর্তী ›</button></div>`;
@@ -320,7 +320,12 @@ set.innerHTML=`<div class="row"><form method="dialog"><button class="r" aria-lab
 <section><h4>অ্যাপ থিম</h4><div class="seg2">${[['light','Light'],['dark','Dark'],['system','System']].map(x=>`<button data-m="${x[0]}">${x[1]}</button>`).join('')}</div><h4>Accent Color</h4><div class="dots">${'009688 1e88e5 7c3aed f97316 16a34a dc2626 e11d48 d97706 4f46e5 0891b2 475569 78350f'.split(' ').map(c=>`<button data-col="#${c}" style="background:#${c}" aria-label="#${c}"></button>`).join('')}</div></section>
 <section><h4>কুরআন স্টাইল</h4>${sw('taj','তাজউইদ')}${old}</section>
 <section>${sw('wbw','শব্দে শব্দে')}${sw('hl','শব্দে শব্দে হাইলাইট')}${sw('bar','উপরের টুলবার')}${sw('scroll','তিলাওয়াতের সাথে স্ক্রল করুন')}</section>`;
-const sync=()=>{set.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b.dataset.m===opt.mode));set.querySelectorAll('[data-col]').forEach(b=>b.textContent=b.dataset.col===opt.accent?'✓':'')};
+const sync=()=>{
+ const m=mush(),show=!!(m?on:app.querySelector('.verse')),bar=$('rcbar');
+ bar.hidden=!show;document.body.classList.toggle('rc',show);
+ const nav=[...document.querySelectorAll('.bnav,.pnav')].find(e=>e.offsetHeight);
+ bar.style.bottom=(nav?nav.offsetHeight:0)+'px';
+};
 const put=(k,v)=>{opt[k]=v;ls('opt',opt);apply();sync();if(k==='reciter'&&sur)load(sur.id);else if(k==='taj'&&app.querySelector('.hero'))read()};
 set.querySelectorAll('[data-k]').forEach(e=>{e.value=opt[e.dataset.k];e.onchange=()=>put(e.dataset.k,e.value)});
 set.querySelectorAll('[data-c]').forEach(e=>{e.checked=opt[e.dataset.c]==='1';e.onchange=()=>put(e.dataset.c,e.checked?'1':'0')});
@@ -759,16 +764,17 @@ const judge=(exp,said)=>{const f=forms(exp),h=norm(said).replace(/\u0670/g,'');r
 const HOW={'ا':'হামযা/আলিফ: কণ্ঠনালীর শুরু থেকে','ء':'কণ্ঠনালীর শুরু (বুকের দিক) থেকে','ه':'কণ্ঠনালীর শুরু থেকে হালকা শ্বাসসহ','ع':'কণ্ঠনালীর মাঝখান চেপে','ح':'কণ্ঠনালীর মাঝখান থেকে পরিষ্কার শ্বাসের সাথে','غ':'কণ্ঠনালীর শেষ (মুখের দিক) থেকে, মোটা স্বরে','خ':'কণ্ঠনালীর শেষ থেকে, খসখসে ও মোটা','ق':'জিহ্বার গোড়া ওপরের নরম তালুতে, মোটা স্বরে','ك':'জিহ্বার গোড়ার একটু সামনে, চিকন স্বরে','س':'জিহ্বার আগা সামনের নিচের দাঁতের কাছে, চিকন শিস','ص':'س এর জায়গা থেকে, জিহ্বা উঁচু করে মোটা শিস','ث':'জিহ্বার আগা ওপরের দাঁতের আগায়, নরম','ذ':'জিহ্বার আগা ওপরের দাঁতের আগায়, আওয়াজসহ নরম','ظ':'ذ এর জায়গা থেকে, মোটা স্বরে','ز':'জিহ্বার আগা নিচের দাঁতের কাছে, আওয়াজসহ শিস','ت':'জিহ্বার আগা ওপরের দাঁতের গোড়ায়, চিকন','ط':'ت এর জায়গা থেকে, মোটা ও জোরালো','د':'জিহ্বার আগা ওপরের দাঁতের গোড়ায়, আওয়াজসহ','ض':'জিহ্বার পাশ ওপরের মাড়ির দাঁতে লাগিয়ে, মোটা'};
 const C={ok:'#15803d',no:'#dc2626',mk:'#92572b'};
 document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute">${Object.entries(C).map(([k,c])=>`<filter id="rc-${k}"><feFlood flood-color="${c}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`).join('')}</svg><div id="rcbar" hidden><span id="rcmsg">তিলাওয়াত করতে মাইক চাপুন</span><button id="rcmic" aria-label="মাইক্রোফোন"><i class="fa-solid fa-microphone"></i></button></div>`);
-document.head.insertAdjacentHTML('beforeend',`<style>#rcbar{position:fixed;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:24;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:40px;box-shadow:0 4px 16px #0002}#rcbar[hidden]{display:none}#rcmsg{flex:1;font-size:.85rem}#rcmic{width:48px;height:48px;border:0;border-radius:50%;background:var(--a);color:#fff;font-size:1.2rem}#rcmic.live{background:#dc2626}body.rc #app{padding-bottom:140px}.mw[data-rc],.verse [data-rc]{filter:url(#rc-ok)}.mw[data-rc=no],.verse [data-rc=no]{filter:url(#rc-no)}.mw[data-rc=mk],.verse [data-rc=mk]{filter:url(#rc-mk)}</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>#rcbar{position:fixed;left:0;right:0;bottom:0;z-index:24;display:flex;align-items:center;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)) 16px;background:var(--card);color:var(--ink);border-top:1px solid var(--line);box-shadow:0 4px 16px #0002}#rcbar[hidden]{display:none}#rcmsg{flex:1;font-size:.85rem}#rcmic{width:48px;height:48px;border:0;border-radius:50%;background:var(--a);color:#fff;font-size:1.2rem}#rcmic.live{background:#dc2626}.mpage .end,.verse .end{cursor:pointer}body.rc #app{padding-bottom:140px}.mw[data-rc],.verse [data-rc]{filter:url(#rc-ok)}.mw[data-rc=no],.verse [data-rc=no]{filter:url(#rc-no)}.mw[data-rc=mk],.verse [data-rc=mk]{filter:url(#rc-mk)}</style>`);
 const $=id=>document.getElementById(id),say=t=>$('rcmsg').textContent=t;
 let on=false,rec,list=[],at=0;
 const mush=()=>app.querySelector('.mpage');
 const keys=()=>mush()?[...new Set([...app.querySelectorAll('.mw')].map(e=>e.dataset.k))]:[...app.querySelectorAll('.verse')].map(e=>e.closest('.box').id);
 function ayah(k){
  if(mush())return[...app.querySelectorAll(`.mw[data-k="${k}"]`)].map(el=>({el,t:wd.words[k].find(w=>w.position===+el.dataset.j).text_uthmani}));
- const el=$(k).querySelector('.verse'),ws=words(V[+k.slice(1)]);
+ const el=$(k).querySelector('.verse'),ws=words(V[+k.slice(1)]),num=el.querySelector('.end');
  el.innerHTML=ws.map(w=>`<span style="display:inline-block">${w.text_uthmani}</span>`).join(' ');
- return[...el.children].map((e,i)=>({el:e,t:ws[i].text_uthmani}));
+ const parts=[...el.children];if(num)el.append(' ',num);
+ return parts.map((e,i)=>({el:e,t:ws[i].text_uthmani}));
 }
 function from(k){const all=keys();list=all.slice(all.indexOf(k)).flatMap(ayah);at=0;list.forEach(x=>delete x.el.dataset.rc);list[0]?.el.scrollIntoView({block:'center'})}
 function mark(x,r,heard){x.el.dataset.rc=r;x.el.rcv={t:x.t,heard,r}}
@@ -792,16 +798,19 @@ function listen(){
  rec.onend=()=>{if(on)try{listen()}catch{end('মাইক বন্ধ হয়ে গেছে')}};
  rec.start();
 }
-function end(msg){on=false;rec?.abort();$('rcmic').classList.remove('live');say(msg||'তিলাওয়াত করতে মাইক চাপুন')}
-$('rcmic').onclick=()=>{
- if(on)return end();
+function end(msg){on=false;rec?.abort();$('rcmic').classList.remove('live');say(msg||'তিলাওয়াত করতে মাইক চাপুন');sync()}
+function start(k){
  if(!SR)return say('এই ব্রাউজারে ভয়েস চেনা যায় না। Chrome-এ খুলুন।');
- stop();on=true;from(keys()[0]);$('rcmic').classList.add('live');say('শুনছি… অন্য আয়াত থেকে পড়তে সেটিতে চাপুন');listen();
-};
+ stop();on=true;sync();from(k);$('rcmic').classList.add('live');say('শুনছি… বন্ধ করতে মাইকে চাপুন');listen();
+}
+$('rcmic').onclick=()=>on?end():start(keys()[0]);
 window.addEventListener('click',e=>{
  const m=e.target.closest('[data-rc]');
  if(m&&!on){e.stopPropagation();const{t,heard,r}=m.rcv,L=[...new Set([...norm(t)].filter(c=>HOW[c]))];
   wd.innerHTML=`<div class="ar">${t}</div><p><b>${r==='ok'?'শব্দ মিলেছে':r==='mk'?'মাখরাজ পরীক্ষা করুন':'শব্দ মেলেনি'}</b></p><p>আপনি বলেছেন: <span class="ar">${heard?esc(heard):'(বাদ পড়েছে)'}</span></p>${r==='ok'?'':'<p>উচ্চারণের নিয়ম:</p>'+L.map(c=>`<p><span class="ar">${c}</span> ${HOW[c]}</p>`).join('')}<form method="dialog"><button class="p">বন্ধ</button></form>`;wd.showModal();return}
+ // আয়াত শেষের নম্বরে চাপলে ওই আয়াত থেকে শুরু
+ const n=e.target.closest('.end'),k=n&&(mush()?n.dataset.k:n.closest('.verse')&&n.closest('.box')?.id);
+ if(k){e.stopPropagation();on?from(k):start(k);return}
  if(!on)return;
  const w=e.target.closest('.mw'),b=!mush()&&e.target.closest('.verse')?.closest('.box');
  if(w||b){e.stopPropagation();from(w?w.dataset.k:b.id)}
