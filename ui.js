@@ -23,11 +23,16 @@ apply=()=>{const r=document.documentElement;r.removeAttribute('data-t');r.toggle
  r.style.setProperty('--a',opt.accent);r.style.setProperty('--ar',`"${opt.font}"`);r.style.setProperty('--size',opt.size+'rem');
  app.classList.toggle('nomean',opt.mean==='0');app.classList.toggle('nowbw',opt.wbw==='0');app.classList.toggle('nohl',opt.hl==='0');head.style.position=opt.bar==='1'?'sticky':'static'};
 dark.onchange=apply;
+function hijri(){
+ try{const f=new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});if(!f.resolvedOptions().calendar.startsWith('islamic'))return '';
+  const p=Object.fromEntries(f.formatToParts(new Date()).map(x=>[x.type,parseInt(x.value)]));
+  return `${bn(p.day)} ${['মুহাররম','সফর','রবিউল আউয়াল','রবিউস সানি','জমাদিউল আউয়াল','জমাদিউস সানি','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ'][p.month-1]} ${bn(p.year||p.relatedYear)} হিজরি`}catch{return ''}
+}
 function hdr(){
  const page=document.getElementById('jump'),inS=!!sur&&!!app.querySelector('h2,.mpage,.hero,progress'),inside=inS||!!page;
  const b=(n,ic,l)=>`<button class="r" data-n="${n}" aria-label="${l}"><i class="fa-solid fa-${ic}"></i></button>`;
  head.innerHTML=inside?`${b('home','arrow-left','ফিরে যান')}<div class="t"><b>${inS?esc(sur.name_simple):'মুসহাফ'}</b>${page?`<small>${page.textContent} / ${bn(604)}</small>`:''}</div>${app.querySelector('.words')?b('info','circle-info','সূরার তথ্য')+b('list','list-ul','শব্দে শব্দে'):''}${b('set','gear','সেটিংস')}${b('menu','ellipsis-vertical','মেনু')}`
- :`${b('menu','bars-staggered','মেনু')}<div class="t mid"><b>আল কোরআন ও কুইজ</b><small>${new Intl.DateTimeFormat('bn-BD-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}</small></div>${b('find','magnifying-glass','খুঁজুন')}`;
+ :`${b('menu','bars-staggered','মেনু')}<div class="t mid"><b>আল কোরআন ও কুইজ</b><small>${hijri()}</small></div>${b('find','magnifying-glass','খুঁজুন')}`;
 }
 head.onclick=e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(!n)return;
  if(n==='menu')openMenu();else if(n==='set')set.showModal();else if(n==='home')home();else if(n==='find')document.getElementById('s')?.focus();
@@ -275,3 +280,6 @@ fullQuran=async()=>{
  h.hidden=true;busy=false;
 };
 home();
+
+document.head.insertAdjacentHTML('beforeend','<style>.bnav,.pnav{z-index:20}#fab{z-index:19}#fab{bottom:84px}</style>');
+if('caches' in window)caches.keys().then(k=>k.filter(n=>n.startsWith('quran-shell-v')&&+n.slice(13)<10).forEach(n=>caches.delete(n))).catch(()=>{});

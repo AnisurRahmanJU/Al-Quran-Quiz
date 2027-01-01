@@ -4,15 +4,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New&family=Noto+Naskh+Arabic&family=Lateef&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"Uthmani";src:url("uthmani.otf") format("opentype");font-display:swap}
-:root{--bg:#eef7f1;--card:#fff;--ink:#12302a;--mute:#587069;--line:#cde2d7;--a:#0b6e4f;--b:#c79a2b;--on:#fff;--hi:#fdeeb5;--ar:"Uthmani";--size:2rem}
-[data-t=gold]{--bg:#faf3e0;--card:#fffaee;--ink:#3b2a12;--mute:#7d6a49;--line:#e7d6ac;--a:#8a5a0a;--b:#2f7d62}
-[data-t=blue]{--bg:#edf3fc;--ink:#12233f;--mute:#55678a;--line:#cddbf2;--a:#1d4fa8;--b:#d9822b}
-[data-t=rose]{--bg:#fcf0f3;--ink:#3d1522;--mute:#85606b;--line:#f0d0d9;--a:#9d2f52;--b:#2c8a7c}
-[data-t=night]{--bg:#0c1420;--card:#152132;--ink:#e6eef8;--mute:#93a6bf;--line:#293a53;--a:#3fc49c;--b:#e3b54c;--on:#06211b;--hi:#4a421c;color-scheme:dark}
+:root{--bg:#f8fafb;--card:#fff;--ink:#1d2527;--mute:#6b777a;--line:#e6ecee;--a:#009688;--b:#009688;--on:#fff;--hi:#cdeae7;--ar:"Uthmani";--size:2rem}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hind Siliguri",sans-serif}
-header{position:sticky;top:0;z-index:2;background:var(--a);color:var(--on);border-bottom:4px solid var(--b);text-align:center;padding:8px}
-header b{font-size:1.5rem}nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
-nav button{background:none;border:0;color:var(--on)}
+header{position:sticky;top:0;z-index:25;background:#fff;color:#1d2527;border-bottom:1px solid #e6ecee;padding:10px 12px;min-height:65px}
 main{max-width:760px;margin:auto;padding:14px}
 button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
 button.p{background:var(--a);color:var(--on)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
@@ -32,7 +26,7 @@ dialog{background:var(--card);color:var(--ink);border:2px solid var(--a);border-
 .verse{text-align:right;margin:8px 0}
 </style><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 </head><body>
-<header><b>আল কোরআন ও কুইজ</b><nav><button onclick="home()">সূরা</button><button onclick="go('read')">পড়ুন</button><button onclick="go('mushaf')">তাজবীদ মুসহাফ</button><button onclick="go('quiz')">কুইজ</button><button onclick="set.showModal()">⚙ সেটিংস</button></nav></header>
+<header><div class="t" style="text-align:center"><b>আল কোরআন ও কুইজ</b></div></header>
 <dialog id="set"><h3>সেটিংস</h3>
 <label>থিম<select data-k="theme"><option value="green">সবুজ</option><option value="gold">সোনালি</option><option value="blue">নীল</option><option value="rose">গোলাপি</option><option value="night">রাত</option></select></label>
 <label>আরবি ফন্ট<select data-k="font"><option value="Uthmani">উসমানী (KFGQPC হাফস)</option><option>Amiri Quran</option><option>Scheherazade New</option><option>Noto Naskh Arabic</option><option>Lateef</option></select></label>
@@ -277,11 +271,16 @@ apply=()=>{const r=document.documentElement;r.removeAttribute('data-t');r.toggle
  r.style.setProperty('--a',opt.accent);r.style.setProperty('--ar',`"${opt.font}"`);r.style.setProperty('--size',opt.size+'rem');
  app.classList.toggle('nomean',opt.mean==='0');app.classList.toggle('nowbw',opt.wbw==='0');app.classList.toggle('nohl',opt.hl==='0');head.style.position=opt.bar==='1'?'sticky':'static'};
 dark.onchange=apply;
+function hijri(){
+ try{const f=new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});if(!f.resolvedOptions().calendar.startsWith('islamic'))return '';
+  const p=Object.fromEntries(f.formatToParts(new Date()).map(x=>[x.type,parseInt(x.value)]));
+  return `${bn(p.day)} ${['মুহাররম','সফর','রবিউল আউয়াল','রবিউস সানি','জমাদিউল আউয়াল','জমাদিউস সানি','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ'][p.month-1]} ${bn(p.year||p.relatedYear)} হিজরি`}catch{return ''}
+}
 function hdr(){
  const page=document.getElementById('jump'),inS=!!sur&&!!app.querySelector('h2,.mpage,.hero,progress'),inside=inS||!!page;
  const b=(n,ic,l)=>`<button class="r" data-n="${n}" aria-label="${l}"><i class="fa-solid fa-${ic}"></i></button>`;
  head.innerHTML=inside?`${b('home','arrow-left','ফিরে যান')}<div class="t"><b>${inS?esc(sur.name_simple):'মুসহাফ'}</b>${page?`<small>${page.textContent} / ${bn(604)}</small>`:''}</div>${app.querySelector('.words')?b('info','circle-info','সূরার তথ্য')+b('list','list-ul','শব্দে শব্দে'):''}${b('set','gear','সেটিংস')}${b('menu','ellipsis-vertical','মেনু')}`
- :`${b('menu','bars-staggered','মেনু')}<div class="t mid"><b>আল কোরআন ও কুইজ</b><small>${new Intl.DateTimeFormat('bn-BD-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}</small></div>${b('find','magnifying-glass','খুঁজুন')}`;
+ :`${b('menu','bars-staggered','মেনু')}<div class="t mid"><b>আল কোরআন ও কুইজ</b><small>${hijri()}</small></div>${b('find','magnifying-glass','খুঁজুন')}`;
 }
 head.onclick=e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(!n)return;
  if(n==='menu')openMenu();else if(n==='set')set.showModal();else if(n==='home')home();else if(n==='find')document.getElementById('s')?.focus();
@@ -529,4 +528,7 @@ fullQuran=async()=>{
  h.hidden=true;busy=false;
 };
 home();
+</script><script>
+document.head.insertAdjacentHTML('beforeend','<style>.bnav,.pnav{z-index:20}#fab{z-index:19}#fab{bottom:84px}</style>');
+if('caches' in window)caches.keys().then(k=>k.filter(n=>n.startsWith('quran-shell-v')&&+n.slice(13)<10).forEach(n=>caches.delete(n))).catch(()=>{});
 </script></body></html>
