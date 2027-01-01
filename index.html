@@ -163,5 +163,5 @@ function quiz(q){
  bs.forEach((b,k)=>b.onclick=()=>{bs.forEach((x,j)=>{x.disabled=true;if(o[j]===w.m)x.className='ok'});if(o[k]===w.m)q.ok++;else{b.className='no';q.bad.push(q.ids[q.i])}q.i++;ls('quiz'+sur.id,q);const n=document.createElement('button');n.className='p';n.textContent='পরেরটি';n.onclick=()=>quiz(q);nx.append(n)});
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-apply();home();
+apply();
 </script><script src="mushaf.js"></script><script src="ui.js"></script></body></html>
