@@ -761,7 +761,7 @@ const C={ok:'#15803d',no:'#dc2626',mk:'#92572b'};
 document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute">${Object.entries(C).map(([k,c])=>`<filter id="rc-${k}"><feFlood flood-color="${c}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`).join('')}</svg><div id="rcbar" hidden><span id="rcmsg">তিলাওয়াত করতে মাইক চাপুন</span><button id="rcmic" aria-label="মাইক্রোফোন"><i class="fa-solid fa-microphone"></i></button></div>`);
 document.head.insertAdjacentHTML('beforeend',`<style>#rcbar{position:fixed;left:0;right:0;bottom:0;z-index:24;display:flex;align-items:center;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)) 16px;background:var(--card);color:var(--ink);border-top:1px solid var(--line);box-shadow:0 4px 16px #0002}#rcbar[hidden]{display:none}#rcmsg{flex:1;font-size:.85rem}#rcmic{width:48px;height:48px;border:0;border-radius:50%;background:var(--a);color:#fff;font-size:1.2rem}#rcmic.live{background:#dc2626}.mpage .end,.verse .end{cursor:pointer}body.rc #app{padding-bottom:140px}.mw[data-rc],.verse [data-rc]{filter:url(#rc-ok)}.mw[data-rc=no],.verse [data-rc=no]{filter:url(#rc-no)}.mw[data-rc=mk],.verse [data-rc=mk]{filter:url(#rc-mk)}</style>`);
 const $=id=>document.getElementById(id),say=t=>$('rcmsg').textContent=t;
-let on=false,rec,list=[],at=0;
+let on=false,rec,list=[],at=0,sid='',turning=false;
 const mush=()=>app.querySelector('.mpage');
 const keys=()=>mush()?[...new Set([...app.querySelectorAll('.mw')].map(e=>e.dataset.k))]:[...app.querySelectorAll('.verse')].map(e=>e.closest('.box').id);
 function ayah(k){
@@ -771,9 +771,10 @@ function ayah(k){
  const parts=[...el.children];if(num)el.append(' ',num);
  return parts.map((e,i)=>({el:e,t:ws[i].text_uthmani}));
 }
-function from(k){const all=keys();list=all.slice(all.indexOf(k)).flatMap(ayah);at=0;list.forEach(x=>delete x.el.dataset.rc);list[0]?.el.scrollIntoView({block:'center'})}
+function from(k){sid=k.split(':')[0];const all=mush()?keys().filter(x=>x.split(':')[0]===sid):keys();list=all.slice(all.indexOf(k)).flatMap(ayah);at=0;list.forEach(x=>delete x.el.dataset.rc);list[0]?.el.scrollIntoView({block:'center'})}
 function mark(x,r,heard){x.el.dataset.rc=r;x.el.rcv={t:x.t,heard,r}}
 function hear(text){
+ if(turning)return;
  for(const h of text.split(/\s+/).filter(Boolean)){
   if(at>=list.length)break;
   let k=[0,1,2].find(i=>list[at+i]&&judge(list[at+i].t,h)!=='no');
@@ -784,7 +785,15 @@ function hear(text){
   mark(list[at],judge(list[at].t,h),h);at++;
  }
  list[Math.min(at,list.length-1)]?.el.scrollIntoView({block:'nearest'});
- if(at>=list.length)end('তিলাওয়াত শেষ। রঙিন শব্দে চাপুন।');
+ if(at>=list.length)mush()&&pg<chapters[sid-1].pages[1]?next():end('তিলাওয়াত শেষ। রঙিন শব্দে চাপুন।');
+}
+// মুসহাফে পাতা শেষ হলে সূরার পরের পাতায় যায়
+async function next(){
+ turning=true;say('পরের পাতা আসছে…');
+ try{await showPage(pg+1)}catch{turning=false;return end('পরের পাতা লোড হয়নি')}
+ turning=false;
+ if(!mush())return end();
+ if(on){from(keys().find(k=>k.split(':')[0]===sid));say('শুনছি… বন্ধ করতে মাইকে চাপুন')}
 }
 function listen(){
  rec=new SR();rec.lang='ar-SA';rec.interimResults=false;
@@ -798,7 +807,7 @@ function start(k){
  if(!SR)return say('এই ব্রাউজারে ভয়েস চেনা যায় না। Chrome-এ খুলুন।');
  stop();on=true;sync();from(k);$('rcmic').classList.add('live');say('শুনছি… বন্ধ করতে মাইকে চাপুন');listen();
 }
-$('rcmic').onclick=()=>on?end():start(keys()[0]);
+$('rcmic').onclick=()=>on?end():start(mush()&&keys().find(k=>sur&&k.startsWith(sur.id+':'))||keys()[0]);
 window.addEventListener('click',e=>{
  const m=e.target.closest('[data-rc]');
  if(m&&!on){e.stopPropagation();const{t,heard,r}=m.rcv,L=[...new Set([...norm(t)].filter(c=>HOW[c]))];
@@ -811,12 +820,12 @@ window.addEventListener('click',e=>{
  if(w||b){e.stopPropagation();from(w?w.dataset.k:b.id)}
 },true);
 const sync=()=>{
- const m=mush(),show=!!(m?on:app.querySelector('.verse')),bar=$('rcbar');
+ const show=turning||!!app.querySelector('.mpage,.verse'),bar=$('rcbar');
  bar.hidden=!show;document.body.classList.toggle('rc',show);
  const nav=[...document.querySelectorAll('.bnav,.pnav')].find(e=>e.offsetHeight);
  bar.style.bottom=(nav?nav.offsetHeight:0)+'px';
 };
-new MutationObserver(()=>{if(on)end();else say('তিলাওয়াত করতে মাইক চাপুন');sync()}).observe(app,{childList:true});sync();
+new MutationObserver(()=>{if(turning)return sync();if(on)end();else say('তিলাওয়াত করতে মাইক চাপুন');sync()}).observe(app,{childList:true});sync();
 window.rcTest=judge;
 })();
 </script>
