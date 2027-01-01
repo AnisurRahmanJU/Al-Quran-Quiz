@@ -6,6 +6,7 @@ const conf=()=>({method:'karachi',asr:2,hijri:0,lat:23.7104,lon:90.4074,place:'�
 const save=o=>set_('salat-conf',{...conf(),...o});
 const METHODS={karachi:['করাচি',18,18],mwl:['মুসলিম ওয়ার্ল্ড লীগ',18,17],isna:['ISNA',15,15],egypt:['মিশর',19.5,17.5],makkah:['উম্মুল কুরা',18.5,0]};
 const CITIES=[['ঢাকা',23.7104,90.4074],['চট্টগ্রাম',22.3569,91.7832],['রাজশাহী',24.3745,88.6042],['খুলনা',22.8456,89.5403],['বরিশাল',22.701,90.3535],['সিলেট',24.8949,91.8687],['রংপুর',25.7439,89.2752],['ময়মনসিংহ',24.7471,90.4203],['কুমিল্লা',23.4607,91.1809],['কক্সবাজার',21.4272,92.0058],['দিনাজপুর',25.6217,88.6354],['যশোর',23.1665,89.2081]];
+const HM=['মহররম','সফর','রবিউল আউয়াল','রবিউস সানি','জমাদিউল আউয়াল','জমাদিউস সানি','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ'];
 const NAMES=['ফজর','যোহর','আসর','মাগরিব','ইশা'];
 const R=Math.PI/180,fix=(a,n)=>((a%n)+n)%n;
 function times(date){
@@ -31,7 +32,8 @@ function render(){
  const rows=[[t.fajr,t.rise],[t.dhuhr,t.asr],[t.asr,t.maghrib],[t.maghrib,t.isha],[t.isha,next.fajr]];
  const td=times(now),h=now.getHours()+now.getMinutes()/60;
  const cur=h<td.fajr?4:h<td.rise?0:h<td.dhuhr?-1:h<td.asr?1:h<td.maghrib?2:h<td.isha?3:4;shown=cur;
- let hijri='';try{hijri=new Intl.DateTimeFormat('bn-BD-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(add(day,+c.hijri))}catch{}
+ let hijri='';try{const p={};new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(add(day,+c.hijri)).forEach(x=>p[x.type]=parseInt(x.value,10));
+  hijri=`${bn(p.day)} ${HM[p.month-1]} ${bn(p.year)} হিজরি`}catch{}
  const first=span==='week'?add(day,-day.getDay()):new Date(day.getFullYear(),day.getMonth(),1);
  const count=span==='week'?7:new Date(day.getFullYear(),day.getMonth()+1,0).getDate();
  const cells='<span></span>'.repeat(first.getDay())+Array.from({length:count},(_,i)=>{const d=add(first,i),n=(log[key(d)]||[]).length;return `<button data-day="${d.getTime()}" class="${key(d)===key(day)?'sel':''}">${bn(d.getDate())}<i style="--p:${n*20}%"></i></button>`}).join('');
@@ -41,7 +43,7 @@ function render(){
  <div class="sbar"><button data-x="all">সব মার্ক করুন</button><button data-x="prev" aria-label="আগের দিন">‹</button><button data-x="today">আজ</button><button data-x="next" aria-label="পরের দিন">›</button></div>
  <div class="scard"><b>সালাত ট্র্যাকিং: ${day.toLocaleDateString('bn-BD',{month:'long',year:'numeric'})}</b><div class="sbar"><button data-x="week" class="${span==='week'?'sel':''}">সপ্তাহ</button><button data-x="month" class="${span==='month'?'sel':''}">মাস</button></div><div class="cal">${['র','সো','ম','বু','বৃ','শু','শ'].map(x=>`<span>${x}</span>`).join('')}${cells}</div></div></div>${nav('salat')}`;
 }
-const dlg=document.createElement('dialog');document.body.append(dlg);
+const dlg=document.createElement('dialog');dlg.id='sdlg';document.body.append(dlg);
 function settings(after){
  const c=conf(),opt_=(v,t,s)=>`<option value="${v}" ${v==s?'selected':''}>${t}</option>`;
  dlg.innerHTML=`<h3>সালাত ও লোকেশন সেটিংস</h3><form method="dialog">
@@ -85,6 +87,7 @@ document.addEventListener('click',e=>{
 // মেনু ও হোমের নিচের নেভিগেশনে বাটন যোগ
 const items=[['salat','clock','নামাজের সময়','সময়সূচী ও ট্র্যাকিং'],['qibla','compass','কিবলা কম্পাস','অফলাইনেও চলে']];
 const inject=()=>{
+ if(app.querySelector('#re')&&!app.querySelector('.bnav'))app.insertAdjacentHTML('beforeend',nav(''));
  const m=mn.querySelector('[data-m2="marks"]');
  if(m&&!mn.querySelector('[data-x]'))m.insertAdjacentHTML('beforebegin',items.map(([id,ic,t,d])=>`<button class="mi" data-x="${id}"><i class="fa-solid fa-${ic}"></i><span>${t}<small>${d}</small></span><i class="fa-solid fa-chevron-right"></i></button>`).join(''));
  const q=app.querySelector('.bnav [data-b="quiz"]');
@@ -94,11 +97,11 @@ new MutationObserver(inject).observe(mn,{childList:true});
 new MutationObserver(inject).observe(app,{childList:true});inject();
 setInterval(()=>{if(!app.querySelector('#salat'))return;const t=times(new Date()),d=new Date(),h=d.getHours()+d.getMinutes()/60;const cur=h<t.fajr?4:h<t.rise?0:h<t.dhuhr?-1:h<t.asr?1:h<t.maghrib?2:h<t.isha?3:4;if(cur!==shown)render()},30000);
 document.head.insertAdjacentHTML('beforeend',`<style>.bnav button{min-width:0;padding-left:0;padding-right:0;font-size:.78rem}
-.shero{position:relative;background:var(--a);color:#fff;border-radius:20px;padding:16px}.shero h2{margin:8px 0}.shero button{position:absolute;top:12px;right:12px}
+.shero{position:relative;background:var(--a);color:#fff;border-radius:20px;padding:16px}.shero h2{margin:8px 0}.shero button{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--card)!important;color:var(--a)!important;font-size:1.25rem}
 .scard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin:12px 0}.s3{display:flex;text-align:center}.s3 span{flex:1}.s3 b{display:block}
 .pr{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--ink);padding:14px 8px}.pr span{margin-left:auto}.pr.cur{outline:2px solid var(--a)}
 .sbar{display:flex;gap:8px;margin:8px 0}.sbar .sel,.cal .sel{background:var(--a);color:#fff}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal button{padding:4px 0;min-width:0}.cal i{display:block;width:20px;height:20px;margin:3px auto 0;border-radius:50%;border:1px solid var(--a);background:conic-gradient(var(--a) var(--p),var(--card) 0)}
-dialog label{display:block;margin:8px 0}dialog label>select,dialog label>input{width:100%}</style>`);
+#sdlg label{display:block;margin:8px 0}#sdlg select,#sdlg input{width:100%}</style>`);
 window.Salat={conf,times,fmt,settings,nav};
 })();
