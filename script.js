@@ -283,7 +283,7 @@ const sw=(k,l)=>`<label>${l}<input type="checkbox" data-c="${k}"></label>`;
 const old=[...set.querySelectorAll('label')].slice(1).map(x=>x.outerHTML).join('');
 set.innerHTML=`<div class="row"><form method="dialog"><button class="r" aria-label="ফিরে যান">←</button></form><h3>সেটিংস</h3></div>
 <section><h4>অ্যাপ থিম</h4><div class="seg2">${[['light','Light'],['dark','Dark'],['system','System']].map(x=>`<button data-m="${x[0]}">${x[1]}</button>`).join('')}</div><h4>Accent Color</h4><div class="dots">${'009688 1e88e5 7c3aed f97316 16a34a c026d3 4d7c0f d97706 4f46e5 0891b2 475569 78350f'.split(' ').map(c=>`<button data-col="#${c}" style="background:#${c}" aria-label="#${c}"></button>`).join('')}</div></section>
-<section><h4>কুরআন স্টাইল</h4>${sw('taj','তাজউইদ')}${old}</section>
+<section><h4>কুরআন স্টাইল</h4>${sw('taj','তাজবীদ')}${old}</section>
 <section>${sw('wbw','শব্দে শব্দে')}${sw('hl','শব্দে শব্দে হাইলাইট')}${sw('bar','উপরের টুলবার')}${sw('scroll','তিলাওয়াতের সাথে স্ক্রল করুন')}</section>`;
 const sync=()=>{set.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b.dataset.m===opt.mode));set.querySelectorAll('[data-col]').forEach(b=>b.textContent=b.dataset.col===opt.accent?'✓':'')};
 const put=(k,v)=>{opt[k]=v;ls('opt',opt);apply();sync();if(k==='reciter'&&sur)load(sur.id);else if(k==='taj'&&app.querySelector('.hero'))read()};
@@ -394,7 +394,7 @@ document.body.insertAdjacentHTML('beforeend','<dialog id="mn"></dialog>');
 const mn=document.getElementById('mn');
 function openMenu(){
  const item=(id,ic,t,d)=>`<button class="mi" data-m2="${id}"><i class="fa-solid fa-${ic}"></i><span>${t}<small>${d}</small></span><i class="fa-solid fa-chevron-right"></i></button>`;
- mn.innerHTML=`<div class="grip"></div><div class="mh"><i class="fa-solid fa-book-quran"></i><div><b>আল কুরআন ও কুইজ</b><br><small>পড়ুন, শুনুন, শিখুন</small></div></div>`+item('home','list-ol','সূরা তালিকা','১১৪টি সূরা')+item('mushaf','book-open','তাজবীদ মুসহাফ','মাদানী পৃষ্ঠা')+item('quiz','brain','শব্দার্থ কুইজ','খেলে খেলে শিখুন')+item('marks','bookmark','বুকমার্ক','সংরক্ষিত আয়াত')+item('mode','circle-half-stroke','লাইট / ডার্ক','থিম বদলান')+item('set','gear','সেটিংস','রং, ফন্ট, ক্বারী, পুরো কুরআন অডিও')+'<div id="mx"></div>';
+ mn.innerHTML=`<div class="grip"></div><div class="mh"><i class="fa-solid fa-book-quran"></i><div><b>আল কুরআন ও কুইজ</b><br><small>পড়ুন, শুনুন, শিখুন</small></div></div>`+item('home','list-ol','সূরা তালিকা','১১৪টি সূরা')+item('mushaf','book-open','তাজবীদ মুসহাফ','মাদানী পৃষ্ঠা')+item('quiz','brain','শব্দার্থ কুইজ','খেলে খেলে শিখুন')+item('tajrules','book-open-reader','তাজবীদের নিয়ম','উদাহরণ ও অডিও')+item('marks','bookmark','বুকমার্ক','সংরক্ষিত আয়াত')+item('mode','circle-half-stroke','লাইট / ডার্ক','থিম বদলান')+item('set','gear','সেটিংস','রং, ফন্ট, ক্বারী, পুরো কুরআন অডিও')+'<div id="mx"></div>';
  mn.showModal();
 }
 mn.onclick=async e=>{
@@ -405,7 +405,7 @@ mn.onclick=async e=>{
  if(k==='marks'){const m=ls('marks')||{};x.innerHTML=Object.keys(m).filter(q=>m[q]).map(q=>{const[c,a]=q.split(':');return `<button data-go2="${q}">${chapters[c-1].name_simple} ${bn(a)}</button>`}).join(' ')||'<p>এখনো কোনো বুকমার্ক নেই।</p>';x.scrollIntoView();return}
  if(k==='all'){if(!busy){x.innerHTML='<p id="st"></p><button id="halt" hidden>থামান</button>';fullQuran()}x.scrollIntoView();return}
  mn.close();
- if(k==='set')set.showModal();else if(k==='mode')put('mode',document.documentElement.hasAttribute('data-dark')?'light':'dark');
+ if(k==='set')set.showModal();else if(k==='tajrules')tajRules();else if(k==='mode')put('mode',document.documentElement.hasAttribute('data-dark')?'light':'dark');
  else if(k==='home'){view='read';home()}else if(k==='mushaf')openPage(pg);else{view='quiz';tab='sura';home()}
 };
 const home2=home;
@@ -792,3 +792,81 @@ const sync=()=>{
 new MutationObserver(()=>{restore();if(turning)return sync();if(on)end();else say('তিলাওয়াত করতে মাইক চাপুন');sync()}).observe(app,{childList:true});sync();
 window.rcTest=judge;
 })();
+
+;
+// তাজবীদের নিয়ম: [নিয়ম, ব্যাখ্যা, উদাহরণ...], উদাহরণ = [সূরা:আয়াত, আরবি, বাংলা উচ্চারণ]
+const TAJ=[
+['নূন সাকিন ও তানবীন',[
+['ইযহার','ء ه ع ح غ خ এলে গুন্নাহ ছাড়া নূন স্পষ্ট পড়তে হয়।',['106:4','مِنْ خَوْفٍ','মিন খাওফ'],['112:4','كُفُوًا أَحَدٌ','কুফুওয়ান আহাদ']],
+['ইদগাম বা-গুন্নাহ','ي ن م و এলে পরের হরফে মিলিয়ে গুন্নাহসহ পড়তে হয় (দুই আলাদা শব্দে)।',['111:5','مِن مَّسَدٍ','মিম্মাসাদ'],['99:7','خَيْرًا يَرَهُ','খাইরাঁই ইয়ারাহ']],
+['ইদগাম বিলা-গুন্নাহ','ل ر এলে গুন্নাহ ছাড়া মিলিয়ে পড়তে হয়।',['112:4','يَكُن لَّهُ','ইয়াকুল্লাহূ'],['104:1','وَيْلٌ لِّكُلِّ','ওয়াইলুল লিকুল্লি']],
+['ইক্বলাব','ب এলে নূনকে মীম করে গুন্নাহসহ পড়তে হয়।',['104:4','لَيُنبَذَنَّ','লাইউম্বাযান্না'],['98:4','مِن بَعْدِ','মিম বা‘দি']],
+['ইখফা','বাকি ১৫টি হরফ এলে নূনকে লুকিয়ে গুন্নাহসহ পড়তে হয়।',['113:2','مِن شَرِّ','মিং শাররি'],['109:3','أَنتُمْ','আংতুম']]]],
+['মীম সাকিন',[
+['ইখফা শাফাবী','মীম সাকিনের পরে ب এলে ঠোঁটে হালকা রেখে গুন্নাহ।',['105:4','تَرْمِيهِم بِحِجَارَةٍ','তারমীহিম বিহিজারাহ']],
+['ইদগাম শাফাবী','মীম সাকিনের পরে م এলে মিলিয়ে গুন্নাহ।',['106:4','أَطْعَمَهُم مِّن','আত্ব‘আমাহুম মিন']],
+['ইযহার শাফাবী','ب ও م ছাড়া অন্য হরফ এলে মীম স্পষ্ট।',['105:1','أَلَمْ تَرَ','আলাম তারা'],['109:6','لَكُمْ دِينُكُمْ','লাকুম দীনুকুম']]]],
+['গুন্নাহ ও ক্বলক্বলা',[
+['ওয়াজিব গুন্নাহ','নূন বা মীমে তাশদীদ থাকলে এক আলিফ গুন্নাহ।',['108:3','إِنَّ','ইন্না'],['102:4','ثُمَّ','ছুম্মা']],
+['ক্বলক্বলা','ق ط ب ج د সাকিন হলে (বা এতে থামলে) ধাক্কা দিয়ে পড়তে হয়।',['113:1','ٱلْفَلَقِ','আল-ফালাক্ব'],['112:3','لَمْ يَلِدْ وَلَمْ يُولَدْ','লাম ইয়ালিদ ওয়া লাম ইউলাদ']]]],
+['লাম ও রা',[
+['লাম শামসিয়্যাহ','১৪টি শামসী হরফের আগে আল-এর লাম পড়া হয় না।',['91:1','وَٱلشَّمْسِ','ওয়াশ-শামসি']],
+['লাম ক্বামারিয়্যাহ','১৪টি ক্বামারী হরফের আগে লাম স্পষ্ট পড়া হয়।',['91:2','وَٱلْقَمَرِ','ওয়াল-ক্বামারি']],
+['আল্লাহ শব্দের লাম: মোটা','আগে যবর বা পেশ থাকলে মোটা।',['112:1','هُوَ ٱللَّهُ','হুওয়াল্লাহু']],
+['আল্লাহ শব্দের লাম: চিকন','আগে যের থাকলে চিকন।',['1:1','بِسْمِ ٱللَّهِ','বিসমিল্লাহি']],
+['রা মোটা','রা-তে যবর বা পেশ থাকলে মোটা (সাকিন হলে আগের যবর/পেশেও)।',['110:1','نَصْرُ','নাসরু'],['114:1','بِرَبِّ','বিরাব্বি']],
+['রা চিকন','রা-তে যের, বা সাকিন রা-এর আগে আসল যের থাকলে সাধারণত চিকন।',['106:2','رِحْلَةَ','রিহলাতা'],['79:17','فِرْعَوْنَ','ফির‘আওনা']],
+['তাফখীমের হরফ','خ ص ض غ ط ق ظ সবসময় মোটা।',['1:6','ٱلصِّرَٰطَ','আস-সিরাত্ব']]]],
+['মাদ্দ',[
+['মাদ্দে ত্বাবায়ী','যবরের পরে আলিফ, পেশের পরে ওয়াও, যেরের পরে ইয়া: এক আলিফ।',['1:4','مَـٰلِكِ','মা-লিকি']],
+['মাদ্দে মুত্তাসিল','একই শব্দে মাদ্দের পরে হামযা: ৪-৫ হরকত।',['110:1','جَآءَ','জা—আ']],
+['মাদ্দে মুনফাসিল','মাদ্দের পরে পরের শব্দের শুরুতে হামযা: ৪-৫ হরকত (এ ক্বিরাআতে ২-ও আছে)।',['108:1','إِنَّآ أَعْطَيْنَـٰكَ','ইন্না— আ‘ত্বাইনাকা']],
+['মাদ্দে লাযিম','মাদ্দের পরে স্থায়ী সাকিন বা তাশদীদ: ৬ হরকত।',['1:7','ٱلضَّآلِّينَ','আদ্ব-দ্বা——ল্লীন'],['2:1','الٓمٓ','আলিফ লা—ম মী—ম']],
+['মাদ্দে আরিদ লিস-সুকূন','থামার কারণে সাকিন হলে ২, ৪ বা ৬ হরকত।',['1:2','ٱلْعَـٰلَمِينَ','আল-‘আ-লামীন']],
+['মাদ্দে লীন','যবরের পরে সাকিন ওয়াও/ইয়া, তারপর থামলে টানা যায়।',['106:1','قُرَيْشٍ','ক্বুরাইশ']],
+['মাদ্দে বদল','হামযার পরে মাদ্দের হরফ: ২ হরকত।',['103:3','ءَامَنُوا','আ-মানূ']],
+['মাদ্দে ইওয়ায','দুই যবরে থামলে এক আলিফ টেনে পড়তে হয়।',['110:2','أَفْوَاجًا','আফওয়া-জা']],
+['মাদ্দে সিলাহ ছুগরা','সর্বনামের হা দুই হরকতওয়ালা হরফের মাঝে থাকলে ২ হরকত।',['110:3','إِنَّهُ كَانَ','ইন্নাহূ কা-না']],
+['মাদ্দে সিলাহ কুবরা','ঐ হা-এর পরে হামযা এলে ৪-৫ হরকত।',['104:3','مَالَهُ أَخْلَدَهُ','মা-লাহূ— আখলাদাহ']]]],
+['অন্যান্য ইদগাম',[
+['মুতামাছিলাইন','একই হরফ পাশাপাশি, প্রথমটি সাকিন।',['27:28','ٱذْهَب بِّكِتَـٰبِى','ইযহাব বিকিতা-বী']],
+['মুতাজানিসাইন','একই মাখরাজের দুই হরফ।',['109:4','عَبَدتُّمْ','‘আবাত্তুম']],
+['মুতাক্বারিবাইন','কাছাকাছি মাখরাজের দুই হরফ।',['23:118','وَقُل رَّبِّ','ওয়া ক্বুর রাব্বি'],['77:20','نَخْلُقكُّم','নাখলুক্কুম']]]],
+['বিশেষ নিয়ম',[
+['হামযাতুল ওয়াসল','শুরু করলে পড়া হয়, আগের শব্দের সাথে মিলালে বাদ যায়।',['1:6','ٱهْدِنَا','ইহদিনা']],
+['অতিরিক্ত (নীরব) হরফ','লেখা থাকে কিন্তু পড়া হয় না; সাধারণত ওপরে ছোট গোল চিহ্ন থাকে।',['2:5','أُولَـٰئِكَ','উলা—ইকা']],
+['আলিফ মাক্বসূরা','নুক্তাবিহীন ইয়ার মতো দেখতে; আগে যবর থাকলে আলিফের মতো “আ” পড়া হয়।',['93:1','وَٱلضُّحَىٰ','ওয়াদ্ব-দ্বুহা']],
+['সাকতা','শ্বাস না ছেড়ে অল্প থামা।',['75:27','مَنْ رَاقٍ','মান ․ রা-ক্ব']],
+['ইমালা','যবরকে যেরের দিকে ঝুঁকিয়ে “এ”-এর মতো পড়া।',['11:41','مَجْرَىٰهَا','মাজরে-হা']],
+['ইশমাম','আওয়াজ ছাড়া ঠোঁট গোল করে পেশের ইঙ্গিত (শুনে নয়, দেখে শেখা যায়)।',['12:11','تَأْمَنَّا','তা’মান্না']]]]
+];
+// আরবি নাম ও রং, TAJ-এর ক্রম অনুযায়ী (রং খালি = থিমের রং)
+const TJM=[['إِظْهَار',''],['إِدْغَام بِغُنَّة','#16884a'],['إِدْغَام بِلَا غُنَّة','#16884a'],['إِقْلَاب','#1397b8'],['إِخْفَاء','#a3308f'],['إِخْفَاء شَفَوِي','#a3308f'],['إِدْغَام شَفَوِي','#16884a'],['إِظْهَار شَفَوِي',''],['غُنَّة','#e67700'],['قَلْقَلَة','#d32f2f'],['لَام شَمْسِيَّة','#999999'],['لَام قَمَرِيَّة',''],['تَفْخِيم اللَّام',''],['تَرْقِيق اللَّام',''],['رَاء مُفَخَّمَة',''],['رَاء مُرَقَّقَة',''],['حُرُوف التَّفْخِيم',''],['مَدّ طَبِيعِي','#3d6fd6'],['مَدّ مُتَّصِل','#2144c1'],['مَدّ مُنْفَصِل','#2144c1'],['مَدّ لَازِم','#1b2fa0'],['مَدّ عَارِض','#4a50c8'],['مَدّ لِين','#4a50c8'],['مَدّ بَدَل','#3d6fd6'],['مَدّ عِوَض','#3d6fd6'],['صِلَة صُغْرَى','#3d6fd6'],['صِلَة كُبْرَى','#4a50c8'],['إِدْغَام مُتَمَاثِلَيْن','#16884a'],['إِدْغَام مُتَجَانِسَيْن','#16884a'],['إِدْغَام مُتَقَارِبَيْن','#16884a'],['هَمْزَة الوَصْل','#999999'],['حَرْف زَائِد','#999999'],['أَلِف مَقْصُورَة',''],['سَكْتَة',''],['إِمَالَة',''],['إِشْمَام','']];
+const tjSkel=t=>t.replace(/ٱ/g,'ا').replace(/[^\u0621-\u063A\u0641-\u064A]/g,'');
+function tajRules(){
+ stop();sur=null;clearInterval(auto);
+ const ex=([k,ar,bnt])=>`<div class="tj-ex" data-k="${k}" data-ar="${ar}"><div class="tj-text"><div class="ar">${ar}</div><div>${bnt}</div><small>সূরা ${bn(k.split(':')[0])}, আয়াত ${bn(k.split(':')[1])}</small></div><button class="r" aria-label="আয়াত শুনুন"><i class="fa-solid fa-play"></i></button></div>`;
+ let n0=0;
+ app.innerHTML=`<div class="tj-top"><button class="r" id="tjback" aria-label="ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button><h2>তাজবীদ গাইড</h2></div><input id="tjs" type="search" placeholder="তাজবীদের নিয়ম খুঁজুন..." aria-label="তাজবীদের নিয়ম খুঁজুন"><p class="by">নিয়মে চাপলে ব্যাখ্যা ও উদাহরণ দেখাবে।</p><p id="st" aria-live="polite"></p>`+TAJ.flatMap(g=>g[1]).map(([n,d,...e])=>{const[a,c]=TJM[n0++];return `<details class="tj" style="--c:${c||'var(--a)'}"><summary><i class="tj-dot"></i><b>${n}</b><span dir="rtl">${a}</span><i class="fa-solid fa-chevron-down"></i></summary><p>${d}</p>${e.map(ex).join('')}</details>`}).join('')+'<p id="tjnone" hidden>কোনো নিয়ম পাওয়া যায়নি।</p>';
+ // খোঁজা: হরকত বাদ দিয়ে মেলানো হয়
+ const plain=t=>t.toLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآٱ]/g,'ا');
+ document.getElementById('tjs').oninput=e=>{const q=plain(e.target.value.trim());let any=false;
+  app.querySelectorAll('.tj').forEach(x=>{x.hidden=!plain(x.textContent).includes(q);any||=!x.hidden});document.getElementById('tjnone').hidden=any};
+ document.getElementById('tjback').onclick=()=>{stop();view='read';home()};
+ const cache={},verse=k=>cache[k]??=json(`${Q}/verses/by_key/${k}?words=true&word_fields=text_uthmani&fields=text_uthmani_tajweed&audio=${opt.reciter}`).then(d=>d.verse).catch(e=>{delete cache[k];throw e});
+ // দেখা গেলে আয়াত এনে সূরার মতো তাজবীদের রং বসানো হয়
+ const seen=new IntersectionObserver(list=>list.forEach(async x=>{
+  if(!x.isIntersecting)return;seen.unobserve(x.target);
+  try{const v=await verse(x.target.dataset.k),W=words(v),parts=tsplit(v),goal=tjSkel(x.target.dataset.ar);
+   for(let i=0;i<W.length;i++)for(let j=i+1;j<=W.length;j++)if(tjSkel(W.slice(i,j).map(w=>w.text_uthmani).join(''))===goal){
+    x.target.querySelector('.ar').innerHTML=parts.length===W.length?parts.slice(i,j).join(' '):W.slice(i,j).map(w=>w.text_uthmani).join(' ');return}
+  }catch{}
+ }));
+ app.querySelectorAll('.tj-ex').forEach(el=>{seen.observe(el);const b=el.querySelector('button');b.onclick=async()=>{
+  const was=b.classList.contains('on'),st=document.getElementById('st');stop();if(was)return;
+  b.classList.add('on');const r=run;
+  try{const u=vurl(await verse(el.dataset.k));if(r!==run)return;player.onended=()=>b.classList.remove('on');await sound(u)}
+  catch{if(r===run){b.classList.remove('on');el.querySelector('small').textContent='অডিও চালানো যায়নি, ইন্টারনেট দেখুন।'}}
+ }});
+ scrollTo(0,0);
+}
