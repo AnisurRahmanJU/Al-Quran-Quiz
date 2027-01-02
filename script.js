@@ -211,6 +211,7 @@ app.addEventListener('click',e=>{
 });
 ;
 Object.assign(opt,{mode:'light',accent:'#009688',taj:'1',wbw:'1',hl:'1',bar:'1',scroll:'1',...ls('opt')});
+if(['#dc2626','#e11d48'].includes(opt.accent))opt.accent='#009688';
 document.head.insertAdjacentHTML('beforeend',`<style>
 :root{--bg:#f8fafb;--card:#fff;--ink:#1d2527;--mute:#6b777a;--line:#e6ecee;--b:var(--a);--on:#fff;--soft:color-mix(in srgb,var(--a) 9%,var(--card));--hi:color-mix(in srgb,var(--a) 25%,var(--card))}
 :root[data-dark]{--bg:#0f1517;--card:#182124;--ink:#e8eeee;--mute:#95a4a7;--line:#2a363a;color-scheme:dark}
@@ -281,7 +282,7 @@ read=async()=>{
 const sw=(k,l)=>`<label>${l}<input type="checkbox" data-c="${k}"></label>`;
 const old=[...set.querySelectorAll('label')].slice(1).map(x=>x.outerHTML).join('');
 set.innerHTML=`<div class="row"><form method="dialog"><button class="r" aria-label="ফিরে যান">←</button></form><h3>সেটিংস</h3></div>
-<section><h4>অ্যাপ থিম</h4><div class="seg2">${[['light','Light'],['dark','Dark'],['system','System']].map(x=>`<button data-m="${x[0]}">${x[1]}</button>`).join('')}</div><h4>Accent Color</h4><div class="dots">${'009688 1e88e5 7c3aed f97316 16a34a dc2626 e11d48 d97706 4f46e5 0891b2 475569 78350f'.split(' ').map(c=>`<button data-col="#${c}" style="background:#${c}" aria-label="#${c}"></button>`).join('')}</div></section>
+<section><h4>অ্যাপ থিম</h4><div class="seg2">${[['light','Light'],['dark','Dark'],['system','System']].map(x=>`<button data-m="${x[0]}">${x[1]}</button>`).join('')}</div><h4>Accent Color</h4><div class="dots">${'009688 1e88e5 7c3aed f97316 16a34a c026d3 4d7c0f d97706 4f46e5 0891b2 475569 78350f'.split(' ').map(c=>`<button data-col="#${c}" style="background:#${c}" aria-label="#${c}"></button>`).join('')}</div></section>
 <section><h4>কুরআন স্টাইল</h4>${sw('taj','তাজউইদ')}${old}</section>
 <section>${sw('wbw','শব্দে শব্দে')}${sw('hl','শব্দে শব্দে হাইলাইট')}${sw('bar','উপরের টুলবার')}${sw('scroll','তিলাওয়াতের সাথে স্ক্রল করুন')}</section>`;
 const sync=()=>{set.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b.dataset.m===opt.mode));set.querySelectorAll('[data-col]').forEach(b=>b.textContent=b.dataset.col===opt.accent?'✓':'')};
