@@ -394,7 +394,7 @@ document.body.insertAdjacentHTML('beforeend','<dialog id="mn"></dialog>');
 const mn=document.getElementById('mn');
 function openMenu(){
  const item=(id,ic,t,d)=>`<button class="mi" data-m2="${id}"><i class="fa-solid fa-${ic}"></i><span>${t}<small>${d}</small></span><i class="fa-solid fa-chevron-right"></i></button>`;
- mn.innerHTML=`<div class="grip"></div><div class="mh"><i class="fa-solid fa-book-quran"></i><div><b>আল কুরআন ও কুইজ</b><br><small>পড়ুন, শুনুন, শিখুন</small></div></div>`+item('home','list-ol','সূরা তালিকা','১১৪টি সূরা')+item('mushaf','book-open','তাজবীদ মুসহাফ','মাদানী পৃষ্ঠা')+item('quiz','brain','শব্দার্থ কুইজ','খেলে খেলে শিখুন')+item('marks','bookmark','বুকমার্ক','সংরক্ষিত আয়াত')+item('mode','circle-half-stroke','লাইট / ডার্ক','থিম বদলান')+item('all','download','পুরো কুরআন অডিও','অ্যাপের ভেতরে সেভ হবে')+item('set','gear','সেটিংস','রং, ফন্ট, ক্বারী')+'<div id="mx"></div>';
+ mn.innerHTML=`<div class="grip"></div><div class="mh"><i class="fa-solid fa-book-quran"></i><div><b>আল কুরআন ও কুইজ</b><br><small>পড়ুন, শুনুন, শিখুন</small></div></div>`+item('home','list-ol','সূরা তালিকা','১১৪টি সূরা')+item('mushaf','book-open','তাজবীদ মুসহাফ','মাদানী পৃষ্ঠা')+item('quiz','brain','শব্দার্থ কুইজ','খেলে খেলে শিখুন')+item('marks','bookmark','বুকমার্ক','সংরক্ষিত আয়াত')+item('mode','circle-half-stroke','লাইট / ডার্ক','থিম বদলান')+item('set','gear','সেটিংস','রং, ফন্ট, ক্বারী, পুরো কুরআন অডিও')+'<div id="mx"></div>';
  mn.showModal();
 }
 mn.onclick=async e=>{
