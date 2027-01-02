@@ -134,6 +134,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .occ{max-height:180px;overflow:auto}.occ button{margin:2px}
 </style>`);
 document.body.insertAdjacentHTML('beforeend','<dialog id="wd"></dialog>');
+// পপ-আপের ওপরে লাল বন্ধ (✕) বাটন: ভেতরের লেখা বদলালেও আবার বসে
+new MutationObserver(()=>{const d=document.getElementById('wd');if(d.querySelector(':scope>.xbar'))return;
+ d.insertAdjacentHTML('afterbegin','<div class="xbar"><button type="button" aria-label="বন্ধ করুন">✕</button></div>');d.firstChild.firstChild.onclick=()=>d.close()}).observe(document.getElementById('wd'),{childList:true});
 const wd=document.getElementById('wd');
 let pg=1,morph;
 const loaded=new Set();
