@@ -67,72 +67,6 @@ function fit(){
 }
 addEventListener('resize',fit);
 
-// অফলাইন ভয়েস: ফোনের ভেতরে চলা কুরআন মডেল (একবার ডাউনলোড)
-const LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
-const MODEL='tifa613/itqan-whisper-tiny-ar-quran-onnx';
-let asr;
-function model(progress){
-  return asr??=import(LIB).then(t=>t.pipeline('automatic-speech-recognition',MODEL,
-    {device:'wasm',dtype:{encoder_model:'q8',decoder_model_merged:'q8'},progress_callback:progress}))
-    .catch(e=>{asr=null;throw e});
-}
-async function setup(progress){
-  if(!navigator.serviceWorker?.controller)throw new Error('sw');
-  navigator.storage?.persist?.();
-  await model(progress);
-  const c=await caches.open('quran-data');
-  if(!await c.match('morph.json'))await c.add('morph.json');
-  ls('ofv',1);
-}
-let tape;
-async function local(s,mic,note){
-  if(tape)return tape.stop();
-  let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
-  catch{return note.textContent='মাইক্রোফোনের অনুমতি দিন।'}
-  const parts=[],r=tape=new MediaRecorder(stream),timer=setTimeout(()=>r.state!=='inactive'&&r.stop(),28000);
-  r.ondataavailable=e=>parts.push(e.data);
-  r.onstop=async()=>{
-    clearTimeout(timer);tape=null;stream.getTracks().forEach(t=>t.stop());mic.classList.remove('live');
-    if(!s.isConnected)return;
-    note.textContent='আওয়াজ বোঝা হচ্ছে…';
-    try{
-      const ctx=new AudioContext({sampleRate:16000});
-      const pcm=(await ctx.decodeAudioData(await new Blob(parts).arrayBuffer())).getChannelData(0);ctx.close();
-      const text=(await(await model())(pcm)).text.trim();
-      if(!text)return note.textContent='কিছু বোঝা যায়নি, আবার বলুন।';
-      s.value=text;s.oninput();
-    }catch{note.textContent='অফলাইন ভয়েস চালু হয়নি। ইন্টারনেট চালু করে সেটিংস থেকে আবার ডাউনলোড করুন।';ls('ofv',0)}
-  };
-  r.start();mic.classList.add('live');note.textContent='শুনছি (অফলাইন)… শেষ হলে মাইকে চাপুন।';
-}
-// তিলাওয়াত যাচাই: থামলেই সেই অংশটুকু ফোনেই লেখায় রূপ নেয়
-function listen(onText,onFail){
-  let dead=false,stream,ctx,buf=[],len=0,quiet=0,voiced=false,queue=Promise.resolve();
-  const abort=()=>{if(dead)return;dead=true;stream?.getTracks().forEach(t=>t.stop());ctx?.close()};
-  const fail=msg=>{if(dead)return;abort();onFail(msg)};
-  const flush=()=>{
-    const pcm=new Float32Array(len);let at=0;for(const b of buf){pcm.set(b,at);at+=b.length}
-    buf=[];len=quiet=0;voiced=false;
-    queue=queue.then(async()=>{if(dead)return;const t=(await(await model())(pcm)).text.trim();if(!dead&&t)onText(t)})
-      .catch(()=>fail('অফলাইন ভয়েস চালু হয়নি'));
-  };
-  (async()=>{
-    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{return fail('মাইক্রোফোনের অনুমতি দিন')}
-    if(dead)return stream.getTracks().forEach(t=>t.stop());
-    ctx=new AudioContext({sampleRate:16000});
-    const node=ctx.createScriptProcessor(4096,1,1);
-    node.onaudioprocess=e=>{
-      if(dead)return;
-      const d=new Float32Array(e.inputBuffer.getChannelData(0)),loud=Math.sqrt(d.reduce((a,x)=>a+x*x,0)/d.length)>.015;
-      if(!voiced&&!loud){buf=[d];len=d.length;return}
-      voiced=true;buf.push(d);len+=d.length;quiet=loud?0:quiet+d.length;
-      if(quiet>11000||len>16000*12)flush();
-    };
-    ctx.createMediaStreamSource(stream).connect(node);node.connect(ctx.destination);
-  })();
-  return{abort};
-}
 // আরবিতে বলা বা লেখা সূরার নাম
 const surahs=q=>{const k=ar(q.replace(/سُ?ورَ?[ةه]\s+/,''));return k.length<2?[]:chapters.filter(c=>ar(c.name_arabic).replace(/^ل/,'')===k.replace(/^ل/,''))};
 
@@ -182,19 +116,14 @@ function enhance(){
 
   mic.onclick=()=>{
     if(rec)return rec.stop();
-    if(tape)return tape.stop();
-    if(!navigator.onLine||!Rec){
-      if(!ls('ofv'))return note.textContent='অফলাইন ভয়েসের জন্য সেটিংস থেকে "সূরা ও কুইজ" ডাউনলোড করুন।';
-      stop();return local(s,mic,note);
-    }
-    if(!Rec)return note.textContent='এই ব্রাউজারে ভয়েস সার্চ চলে না। Chrome-এ খুলুন।';
+    if(!Rec)return note.textContent='এই ব্রাউজারে ভয়েস সার্চ চলে না। আরবি কিবোর্ড ব্যবহার করুন।';
     stop();rec=new Rec();rec.lang='ar-SA';rec.interimResults=true;
     rec.onresult=e=>{s.value=[...e.results].map(r=>r[0].transcript).join(' ').replace(/[।.?]/g,'');if(e.results[e.results.length-1].isFinal)s.oninput()};
-    rec.onerror=e=>e.error==='network'&&ls('ofv')?local(s,mic,note):note.textContent=e.error==='not-allowed'?'মাইক্রোফোনের অনুমতি দিন।':e.error==='network'?'ভয়েস সার্চের জন্য ইন্টারনেট দরকার।':'কিছু শোনা যায়নি, আবার চেষ্টা করুন।';
+    rec.onerror=e=>note.textContent=e.error==='not-allowed'?'মাইক্রোফোনের অনুমতি দিন।':e.error==='network'?'ভয়েস সার্চের জন্য ইন্টারনেট দরকার।':'কিছু শোনা যায়নি, আবার চেষ্টা করুন।';
     rec.onend=()=>{rec=null;mic.classList.remove('live')};
     rec.start();mic.classList.add('live');note.textContent='শুনছি… থামাতে মাইকে চাপুন।';
   };
 }
 new MutationObserver(enhance).observe(app,{childList:true});enhance();
-window.findAyah={build,search,hit,loose,setup,listen};
+window.findAyah={build,search,hit,loose};
 })();

@@ -261,7 +261,7 @@ const taj=v=>(v.text_uthmani_tajweed||'').replace(/<span class=end>.*?<\/span>/,
 let auto=0;
 read=async()=>{
  clearInterval(auto);const id=sur.id,data=V,marks=ls('marks')||{};let page=0;
- app.innerHTML=`<div class="hero"><div><b>${bn(id)}. ${esc(sur.name_simple)}</b> <span style="font-family:Uthmani">${sur.name_arabic}</span><br>আয়াত সংখ্যা: ${bn(sur.verses_count)}</div><button class="r" id="dl" aria-label="ডাউনলোড"><i class="fa-solid fa-download"></i></button><button class="r" id="all" aria-label="তিলাওয়াত"><i class="fa-solid fa-play"></i></button></div><div class="row"><button id="off">অফলাইনে সেভ</button><button onclick="stop()">থামান</button></div><p id="st"></p>`+data.map((v,i)=>{
+ app.innerHTML=`<div class="hero"><div><b>${bn(id)}. ${esc(sur.name_simple)}</b> <span style="font-family:Uthmani">${sur.name_arabic}</span><br>আয়াত সংখ্যা: ${bn(sur.verses_count)}</div><button class="r" id="dl" aria-label="ডাউনলোড"><i class="fa-solid fa-download"></i></button><button class="r" id="all" aria-label="তিলাওয়াত"><i class="fa-solid fa-play"></i></button></div><div class="row"><button id="off">অফলাইনে সেভ</button></div><p id="st"></p>`+data.map((v,i)=>{
   const ws=words(v),parts=tsplit(v),col=opt.taj==='1'&&parts.length===ws.length;
   const pill=v.page_number!==page?`<div class="pill"><span>পৃষ্ঠা ${bn(page=v.page_number)}</span></div>`:'';
   return pill+`<div class="box" id="a${i}"><div class="acts"><b><i>${bn(v.verse_number)}</i></b><button data-a="taf"><i class="fa-solid fa-book-open"></i> তাফসীর</button><button data-a="share" aria-label="শেয়ার"><i class="fa-solid fa-share-nodes"></i></button><button data-a="note" aria-label="নোট"><i class="fa-solid fa-pen-to-square"></i></button><button data-a="mark" aria-label="বুকমার্ক"><i class="fa-${marks[v.verse_key]?'solid':'regular'} fa-bookmark"></i></button><button data-a="wbw" aria-label="শব্দে শব্দে শুনুন"><i class="fa-solid fa-headphones"></i></button><button data-a="play" aria-label="চালান"><i class="fa-solid fa-play"></i></button></div><div class="ar verse">${opt.taj==='1'&&taj(v)?taj(v):ws.map(w=>w.text_uthmani).join(' ')} <span class="end">${bn(v.verse_number)===''?'':'۝'+v.verse_number.toLocaleString('ar-EG',{useGrouping:false})}</span></div><p class="tr">${esc(v.bn)}</p><div class="by"></div><div class="words">${ws.map((w,j)=>`<button class="w" data-u="${wurl(w)}"><span class="ar">${col?parts[j]:w.text_uthmani}</span><b></b><small>${esc(w.translation?.text)}</small></button>`).join('')}</div></div>`}).join('')+'<button class="r" id="fab" aria-label="অটো স্ক্রল"><i class="fa-solid fa-angles-down"></i></button>';
@@ -578,14 +578,12 @@ follow=(v,els,me)=>{
 // অফলাইন ডাউনলোড ও ডিলিট (সেটিংসের ভেতরে)
 (()=>{
 const NAME={S:'সূরা ও কুইজ',A:'পুরো কুরআন অডিও',M:'মুসহাফ',T:'তাফসীর'};
-const HINT={S:'১১৪ সূরার লেখা, অর্থ, কুইজ, তাজবীদ ফন্ট ও অফলাইন ভয়েস (আরবি, প্রায় ৭০ MB)',A:'সব আয়াতের তিলাওয়াত (বাছাই করা ক্বারী)',M:'৬০৪ পৃষ্ঠা ও তাজবীদ ফন্ট',T:'তাফসীর ইবনে কাসীর, সব আয়াত'};
+const HINT={S:'১১৪ সূরার লেখা, অর্থ, কুইজ ও তাজবীদ ফন্ট',A:'সব আয়াতের তিলাওয়াত (বাছাই করা ক্বারী)',M:'৬০৪ পৃষ্ঠা ও তাজবীদ ফন্ট',T:'তাফসীর ইবনে কাসীর, সব আয়াত'};
 const FONT=p=>`https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p${p}.woff2`;
 const PAGE=p=>`${Q}/verses/by_page/${p}?language=bn&words=true&mushaf=19&word_fields=code_v2,text_uthmani,line_number&audio=${opt.reciter}&per_page=50`;
 const range=n=>Array.from({length:n},(_,i)=>i+1);
 const kind=u=>/\.mp3(\?|$)/.test(u)?'A':u.includes('/tafsirs/')?'T':u.includes('/verses/by_page/')?'M':/\.woff2$/.test(u)&&u.includes('/hafs/')?'F':/offline\.local\/surah-|\/verses\/by_chapter\/|\/translations\/213|morph\.json/.test(u)?'S':'';
 let job=null,notes={},sizes={},scan=0;
-// আগে ডাউনলোড করা থাকলেও ভয়েস মডেল না থাকলে আবার নামানো যাবে
-if(ls('dlS')&&!ls('ofv'))ls('dlS',0);
 
 const keep=async(c,u)=>{if(await c.match(u))return;const r=await fetch(u);if(!r.ok)throw 0;await c.put(u,r)};
 async function ready(c){
@@ -620,7 +618,6 @@ const TASK={
   await keep(c,'morph.json');
   let bad=await pool(range(114).map(id=>async()=>{await saveSurah(c,id);ls('off'+id,1)}),'সূরা');
   if(!job.quit)bad+=await pool(range(604).map(p=>()=>keep(c,FONT(p))),'তাজবীদ ফন্ট');
-   if(!job.quit)try{say('S','অফলাইন ভয়েস নামছে…');await findAyah.setup(p=>{if(p.status==='progress'&&p.file.endsWith('.onnx'))say('S',`অফলাইন ভয়েস ${bn(Math.round(p.progress))}%`)})}catch{bad++}
   return bad;
  },
  async A(c){
@@ -659,7 +656,6 @@ async function usage(){
   if(me!==scan)return;const k=kind(req.url);if(!k)continue;
   const r=await c.match(req);if(r)sum[k]+=+r.headers.get('content-length')||(await r.blob()).size;
  }
- for(const name of['transformers-cache','voice-lib']){const v=await caches.open(name);for(const r of await v.matchAll())sum.S+=(await r.blob()).size}
  sizes=sum;for(const k in NAME)q(`[data-size="${k}"]`).textContent='ব্যবহৃত জায়গা: '+mb(sum[k]);
  q('[data-total]').textContent=`তাজবীদ ফন্ট (সূরা ও মুসহাফ দুটোতে লাগে): ${mb(sum.F)}। মোট ডেটা: ${mb(Object.values(sum).reduce((a,b)=>a+b,0))}`;
 }
@@ -683,7 +679,7 @@ async function remove(k){
  const fonts=k==='S'&&!ls('dlM')||k==='M'&&!ls('dlS')&&!anySurah;
  await drop(u=>kind(u)===k||fonts&&kind(u)==='F');
  ls('dl'+k,0);
- if(k==='S'){await caches.delete('transformers-cache');await caches.delete('voice-lib');ls('ofv',0);range(114).forEach(id=>ls('off'+id,0));localStorage.removeItem('allOff')}
+ if(k==='S'){range(114).forEach(id=>ls('off'+id,0));localStorage.removeItem('allOff')}
  say(k,'ডিলিট হয়েছে');paint();usage();
 }
 box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.dl)start(b.dataset.dl);else remove(b.dataset.rm)};
@@ -730,7 +726,7 @@ const C={ok:'#15803d',no:'#dc2626',mk:'#92572b'};
 document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute">${Object.entries(C).map(([k,c])=>`<filter id="rc-${k}"><feFlood flood-color="${c}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`).join('')}</svg><div id="rcbar" hidden><span id="rcmsg">তিলাওয়াত করতে মাইক চাপুন</span><button id="rcmic" aria-label="মাইক্রোফোন"><i class="fa-solid fa-microphone"></i></button></div>`);
 document.head.insertAdjacentHTML('beforeend',`<style>#rcbar{position:fixed;left:0;right:0;bottom:0;z-index:24;display:flex;align-items:center;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)) 16px;background:var(--card);color:var(--ink);border-top:1px solid var(--line);box-shadow:0 4px 16px #0002}#rcbar[hidden]{display:none}#rcmsg{flex:1;font-size:.85rem}#rcmic{width:48px;height:48px;border:0;border-radius:50%;background:var(--a);color:#fff;font-size:1.2rem}#rcmic.live{background:#dc2626}.mpage .end,.verse .end{cursor:pointer}body.rc #app{padding-bottom:140px}.mw[data-rc],.verse [data-rc]{filter:url(#rc-ok)}.mw[data-rc=no],.verse [data-rc=no]{filter:url(#rc-no)}.mw[data-rc=mk],.verse [data-rc=mk]{filter:url(#rc-mk)}</style>`);
 const $=id=>document.getElementById(id),say=t=>$('rcmsg').textContent=t;
-let noNet=false,on=false,rec,list=[],at=0,sid='',turning=false;
+let on=false,rec,list=[],at=0,sid='',turning=false;
 const kept={},id=el=>el.dataset.k+'|'+el.dataset.j;
 const restore=()=>app.querySelectorAll('.mw').forEach(el=>{const m=kept[id(el)];if(m){el.dataset.rc=m.r;el.rcv=m}});
 const mush=()=>app.querySelector('.mpage');
@@ -767,17 +763,15 @@ async function next(){
  if(on){from(keys().find(k=>k.split(':')[0]===sid));say('শুনছি… বন্ধ করতে মাইকে চাপুন')}
 }
 function listen(){
- if(ls('ofv')&&(noNet||!navigator.onLine||!SR)){rec=findAyah.listen(t=>{if(on)hear(t)},end);return}
  rec=new SR();rec.lang='ar-SA';rec.interimResults=false;
  rec.onresult=e=>{if(on)hear(e.results[e.results.length-1][0].transcript)};
- rec.onerror=e=>{if(e.error==='network'&&ls('ofv')){noNet=true;return}if(e.error!=='no-speech'&&e.error!=='aborted')end(e.error==='not-allowed'?'মাইক্রোফোনের অনুমতি দিন':e.error==='network'?'ইন্টারনেট সংযোগ দরকার':'মাইক চালু করা যায়নি')};
+ rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')end(e.error==='not-allowed'?'মাইক্রোফোনের অনুমতি দিন':e.error==='network'?'ইন্টারনেট সংযোগ দরকার':'মাইক চালু করা যায়নি')};
  rec.onend=()=>{if(on)try{listen()}catch{end('মাইক বন্ধ হয়ে গেছে')}};
  rec.start();
 }
 function end(msg){on=false;rec?.abort();$('rcmic').classList.remove('live');say(msg||'তিলাওয়াত করতে মাইক চাপুন');sync()}
 function start(k){
- noNet=false;
- if(!ls('ofv')){if(!navigator.onLine)return say('অফলাইন ভয়েসের জন্য সেটিংস থেকে "সূরা ও কুইজ" ডাউনলোড করুন।');if(!SR)return say('এই ব্রাউজারে ভয়েস চেনা যায় না। Chrome-এ খুলুন।')}
+ if(!SR)return say('এই ব্রাউজারে ভয়েস চেনা যায় না। Chrome-এ খুলুন।');
  stop();on=true;sync();from(k);$('rcmic').classList.add('live');say('শুনছি… বন্ধ করতে মাইকে চাপুন');listen();
 }
 $('rcmic').onclick=()=>on?end():start(mush()&&keys().find(k=>sur&&k.startsWith(sur.id+':'))||keys()[0]);

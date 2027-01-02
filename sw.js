@@ -1,12 +1,7 @@
-const C='quran-shell-v41';
+const C='quran-shell-v42';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','styles.css','script.js','salat.js','compus.js','find.js','uthmani.otf','manifest.json','icon-192.png','icon-512.png']).then(()=>Promise.all(['css/all.min.css','webfonts/fa-solid-900.woff2','webfonts/fa-regular-400.woff2'].map(p=>c.add('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/'+p).catch(()=>{}))))));self.skipWaiting()});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
-  // অফলাইন ভয়েসের লাইব্রেরি আলাদা ক্যাশে থাকে, আপডেটে মুছে যায় না
-  if(e.request.method==='GET'&&u.host==='cdn.jsdelivr.net'){
-    e.respondWith(caches.open('voice-lib').then(async c=>(await c.match(e.request))||fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r})));
-    return;
-  }
   if(e.request.method!=='GET'||!(u.origin===location.origin||u.host.startsWith('fonts.')||u.host==='cdnjs.cloudflare.com'||u.host==='static-cdn.tarteel.ai'))return;
   e.respondWith(caches.open(C).then(async c=>{
     const hit=await c.match(e.request);
@@ -17,4 +12,4 @@ self.addEventListener('fetch',e=>{
     return net;
   }));
 });
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('quran-shell')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n==='voice-lib'||n==='transformers-cache'||n.startsWith('quran-shell')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
