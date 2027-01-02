@@ -51,7 +51,7 @@ function settings(after){
  <label>মাযহাব (আসর)<select name="asr">${opt_(2,'হানাফি',c.asr)}${opt_(1,'শাফেয়ি, মালিকি, হাম্বলি',c.asr)}</select></label>
  <label>হিজরি তারিখ সমন্বয়<select name="hijri">${[-2,-1,0,1,2].map(n=>opt_(n,bn(n),c.hijri)).join('')}</select></label>
  <button type="button" id="gps">GPS দিয়ে লোকেশন নিন</button><p id="gmsg" role="status">${c.place}</p>
- <label>শহর<select id="city"><option value="">বাছুন</option>${CITIES.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select></label>
+ <label>শহর<select id="city"><option value="">সিলেক্ট করুন</option>${CITIES.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select></label>
  <label>অক্ষাংশ<input name="lat" type="number" step="any" min="-65" max="65" required value="${c.lat}"></label>
  <label>দ্রাঘিমাংশ<input name="lon" type="number" step="any" min="-180" max="180" required value="${c.lon}"></label>
  <button class="p">সেভ করুন</button> <button type="button" id="x">বন্ধ</button></form>`;
@@ -59,9 +59,9 @@ function settings(after){
  const put_=(la,lo,n)=>{f.lat.value=la;f.lon.value=lo;place=n;q('#gmsg').textContent=n+' (সেভ চাপুন)'};
  q('#city').onchange=e=>{const x=CITIES[e.target.value];if(x)put_(x[1],x[2],x[0])};
  f.lat.oninput=f.lon.oninput=()=>place='নিজের দেওয়া লোকেশন';
- q('#gps').onclick=()=>{if(!navigator.geolocation){q('#gmsg').textContent='এই ডিভাইসে GPS নেই। শহর বাছুন।';return}
+ q('#gps').onclick=()=>{if(!navigator.geolocation){q('#gmsg').textContent='এই ডিভাইসে GPS নেই। শহর সিলেক্ট করুন।';return}
   q('#gmsg').textContent='লোকেশন খোঁজা হচ্ছে…';
-  navigator.geolocation.getCurrentPosition(p=>put_(+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4),'GPS লোকেশন'),()=>q('#gmsg').textContent='লোকেশন পাওয়া যায়নি। অনুমতি দিন, অথবা শহর বাছুন।',{enableHighAccuracy:true,timeout:30000,maximumAge:6e5})};
+  navigator.geolocation.getCurrentPosition(p=>put_(+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4),'GPS লোকেশন'),()=>q('#gmsg').textContent='লোকেশন পাওয়া যায়নি। অনুমতি দিন, অথবা শহর সিলেক্ট করুন।',{enableHighAccuracy:true,timeout:30000,maximumAge:6e5})};
  q('#x').onclick=()=>dlg.close();
  f.onsubmit=()=>{save({method:f.method.value,asr:+f.asr.value,hijri:+f.hijri.value,lat:+f.lat.value,lon:+f.lon.value,place});after()};
  dlg.showModal();
