@@ -4,6 +4,7 @@ const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
 document.head.insertAdjacentHTML('beforeend',`<style>
 .find{display:flex;gap:8px;align-items:center}.find #s{flex:1;min-width:0}
 .find .live{background:#dc2626;color:#fff}.find .lang{flex:none;min-width:58px}
+.res{overflow-y:auto;overscroll-behavior:contain;border-block:1px solid var(--line);padding-inline:2px}
 .ayr{display:block;width:100%;margin:10px 0;padding:12px 14px;border-radius:16px;text-align:right}
 .ayr small{display:block;text-align:left;color:var(--a);font-weight:700}
 .ayr .ar{display:block;font-size:1.5rem;line-height:2.3}.ayr mark{background:none;color:#dc2626}
@@ -58,6 +59,56 @@ async function open(k){
   const el=document.getElementById('a'+(a-1));el?.classList.add('on');el?.scrollIntoView();
 }
 
+// ফলাফলের উইন্ডো: সার্চ বক্স থেকে নিচের মেনু পর্যন্ত জায়গা
+function fit(){
+  const list=document.querySelector('#l.res');if(!list)return;
+  const nav=app.querySelector('.bnav')?.offsetHeight||0;
+  list.style.maxHeight=Math.max(240,innerHeight-list.getBoundingClientRect().top-nav-8)+'px';
+}
+addEventListener('resize',fit);
+
+// অফলাইন ভয়েস: ফোনের ভেতরে চলা কুরআন মডেল (একবার ডাউনলোড)
+const LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+const MODEL='tifa613/itqan-whisper-tiny-ar-quran-onnx';
+let asr;
+function model(progress){
+  return asr??=import(LIB).then(t=>t.pipeline('automatic-speech-recognition',MODEL,
+    {device:'wasm',dtype:{encoder_model:'q8',decoder_model_merged:'q8'},progress_callback:progress}))
+    .catch(e=>{asr=null;throw e});
+}
+async function setup(note,progress){
+  if(!navigator.serviceWorker?.controller)throw new Error('sw');
+  navigator.storage?.persist?.();
+  await model(progress);
+  const c=await caches.open('quran-data');
+  if(!await c.match('morph.json'))await c.add('morph.json');
+  ls('ofv',1);
+}
+let tape;
+async function local(s,mic,note){
+  if(tape)return tape.stop();
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch{return note.textContent='মাইক্রোফোনের অনুমতি দিন।'}
+  const parts=[],r=tape=new MediaRecorder(stream),timer=setTimeout(()=>r.state!=='inactive'&&r.stop(),28000);
+  r.ondataavailable=e=>parts.push(e.data);
+  r.onstop=async()=>{
+    clearTimeout(timer);tape=null;stream.getTracks().forEach(t=>t.stop());mic.classList.remove('live');
+    if(!s.isConnected)return;
+    note.textContent='আওয়াজ বোঝা হচ্ছে…';
+    try{
+      const ctx=new AudioContext({sampleRate:16000});
+      const pcm=(await ctx.decodeAudioData(await new Blob(parts).arrayBuffer())).getChannelData(0);ctx.close();
+      const text=(await(await model())(pcm)).text.trim();
+      if(!text)return note.textContent='কিছু বোঝা যায়নি, আবার বলুন।';
+      s.value=text;s.oninput();
+    }catch{note.textContent='অফলাইন ভয়েস চালু হয়নি। ইন্টারনেট চালু করে আবার ডাউনলোড করুন।';ls('ofv',0)}
+  };
+  r.start();mic.classList.add('live');note.textContent='শুনছি (অফলাইন)… শেষ হলে মাইকে চাপুন।';
+}
+// আরবিতে বলা বা লেখা সূরার নাম
+const surahs=q=>{const k=ar(q.replace(/سُ?ورَ?[ةه]\s+/,''));return k.length<2?[]:chapters.filter(c=>ar(c.name_arabic)===k)};
+
 function enhance(){
   const s=document.getElementById('s'),list=document.getElementById('l');
   if(!s||!list||s.dataset.find)return;s.dataset.find=1;
@@ -66,13 +117,14 @@ function enhance(){
   const row=document.createElement('div');row.className='find';s.before(row);row.append(s);
   row.insertAdjacentHTML('beforeend','<button class="lang"></button><button class="r mic" aria-label="ভয়েস সার্চ"><i class="fa-solid fa-microphone"></i></button>');
   const note=document.createElement('p');note.setAttribute('role','status');row.after(note);
+  note.insertAdjacentHTML('afterend','<p style="color:var(--mute);font-size:.9rem;margin:4px 0">ভয়েস সার্চে সমস্যা হলে আরবি কিবোর্ডের মাইক দিয়ে বলুন, অথবা আরবিতে লিখুন।</p>');
   const[lang,mic]=row.querySelectorAll('button');
   const label=()=>lang.textContent=opt.voice==='ar'?'عربي':'বাংলা';label();
   lang.onclick=()=>{rec?.abort();opt.voice=opt.voice==='ar'?'bn':'ar';ls('opt',opt);label();
     note.textContent=opt.voice==='ar'?'মাইক চেপে আয়াত তিলাওয়াত করুন।':'মাইক চেপে বাংলায় সূরার নাম বলুন।'};
 
   s.oninput=async()=>{
-    const q=s.value.trim(),me=++turn;note.textContent='';
+    const q=s.value.trim(),me=++turn;note.textContent='';list.classList.remove('res');list.style.maxHeight='';
     if(!/[\u0621-\u064A]/.test(q)){
       all({target:{value:''}});
       const cards=[...list.querySelectorAll('[data-s]')],of=c=>chapters[c.dataset.s-1];
@@ -94,11 +146,35 @@ function enhance(){
       list.querySelector('.more')?.addEventListener('click',more);
     };
     more();
+    const found=surahs(q);
+    list.insertAdjacentHTML('afterbegin',found.map(c=>`<button class="ayr" data-s="${c.id}"><small>সূরা ${c.name_simple} খুলুন</small></button>`).join(''));
+    if(res.length||found.length){
+      list.classList.add('res');list.scrollTop=0;
+      scrollBy(0,row.getBoundingClientRect().top-document.querySelector('header').offsetHeight-8);
+      fit();
+    }
   };
   list.addEventListener('click',e=>{const b=e.target.closest('.ayr');if(b){rec?.abort();open(b.dataset.k)}});
 
+  if(!ls('ofv')){
+    const get=document.createElement('button');get.textContent='অফলাইন ভয়েস ডাউনলোড (প্রায় ৭০ MB)';
+    note.after(get);
+    get.onclick=async()=>{
+      get.disabled=true;get.textContent='ডাউনলোড হচ্ছে…';
+      try{await setup(note,p=>{if(p.status==='progress'&&p.file.endsWith('.onnx'))get.textContent=`ডাউনলোড হচ্ছে… ${bn(Math.round(p.progress))}%`});
+        get.remove();note.textContent='অফলাইন ভয়েস প্রস্তুত। ইন্টারনেট বন্ধ থাকলে আরবিতে বলুন।'}
+      catch(e){get.disabled=false;get.textContent='আবার ডাউনলোড করুন';
+        note.textContent=e.message==='sw'?'অ্যাপটি একবার রিলোড করে আবার চাপুন।':'ডাউনলোড হয়নি। ইন্টারনেট ও খালি জায়গা দেখুন।'}
+    };
+  }
+
   mic.onclick=()=>{
     if(rec)return rec.stop();
+    if(tape)return tape.stop();
+    if(!navigator.onLine||!Rec){
+      if(!ls('ofv'))return note.textContent='আগে ইন্টারনেট চালু করে অফলাইন ভয়েস ডাউনলোড করুন।';
+      stop();return local(s,mic,note);
+    }
     if(!Rec)return note.textContent='এই ব্রাউজারে ভয়েস সার্চ চলে না। Chrome-এ খুলুন।';
     stop();rec=new Rec();rec.lang=opt.voice==='ar'?'ar-SA':'bn-BD';rec.interimResults=true;
     rec.onresult=e=>{s.value=[...e.results].map(r=>r[0].transcript).join(' ').replace(/[।.?]/g,'');if(e.results[e.results.length-1].isFinal)s.oninput()};
