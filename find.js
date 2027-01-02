@@ -78,7 +78,7 @@ function enhance(){
   const row=document.createElement('div');row.className='find';s.before(row);row.append(s);
   row.insertAdjacentHTML('beforeend','<button class="r mic" aria-label="ভয়েস সার্চ"><i class="fa-solid fa-microphone"></i></button>');
   const note=document.createElement('p');note.setAttribute('role','status');row.after(note);
-  note.insertAdjacentHTML('afterend','<p style="color:var(--a);font-size:.9rem;margin:4px 0">ভয়েসে দ্বারা আয়াত সার্চ বা তিলাওয়াত করতে ইন্টারনেট ব্যবহার করুন</p>');
+  note.insertAdjacentHTML('afterend','<p style="color:var(--a);font-size:.9rem;margin:4px 0">ভয়েস দ্বারা আয়াত সার্চ বা তিলাওয়াত করতে ইন্টারনেট ব্যবহার করুন</p>');
   const mic=row.querySelector('.mic');
 
   s.oninput=async()=>{
