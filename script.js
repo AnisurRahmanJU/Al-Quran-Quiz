@@ -574,7 +574,7 @@ follow=(v,els,me)=>{
 ;
 // অফলাইন ডাউনলোড ও ডিলিট (সেটিংসের ভেতরে)
 (()=>{
-const NAME={S:'সূরা ও কুইজ',A:'কুরআন অডিও',M:'মুসহাফ',T:'তাফসীর'};
+const NAME={S:'সূরা ও কুইজ',A:'পুরো কুরআন অডিও',M:'মুসহাফ',T:'তাফসীর'};
 const HINT={S:'১১৪ সূরার লেখা, অর্থ, কুইজ ও তাজবীদ ফন্ট',A:'সব আয়াতের তিলাওয়াত (বাছাই করা ক্বারী)',M:'৬০৪ পৃষ্ঠা ও তাজবীদ ফন্ট',T:'তাফসীর ইবনে কাসীর, সব আয়াত'};
 const FONT=p=>`https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p${p}.woff2`;
 const PAGE=p=>`${Q}/verses/by_page/${p}?language=bn&words=true&mushaf=19&word_fields=code_v2,text_uthmani,line_number&audio=${opt.reciter}&per_page=50`;
