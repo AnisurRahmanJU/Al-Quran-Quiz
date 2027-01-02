@@ -375,7 +375,7 @@ header .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellip
 .acts{gap:5px}.acts button{min-width:36px;padding:5px 8px}
 @font-face{font-family:surahnames;src:url(https://static-cdn.tarteel.ai/qul/fonts/surah-names/v4/surah-name-v4.ttf);font-display:swap}
 .sn{display:none;font:2.3rem/1.2 surahnames;direction:rtl}.sf .sn{display:inline}.sf .sa{display:none}
-.sc em i{margin-right:3px}.bnav button i{font-size:1.25rem}
+.sc em i{margin-right:3px}.bnav button i{font-size:1.25rem;color:var(--a)}
 .last{display:flex;align-items:center;gap:14px;width:100%;border:0;color:#fff;text-align:left;border-radius:20px;padding:16px 18px;margin-bottom:12px;background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 55%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--a) 30%,transparent)}.last div{flex:1;line-height:1.5}.last>i{font-size:2rem}
 #mn{margin:auto auto 0;width:100%;max-width:560px;max-height:88vh;border:0;border-radius:28px 28px 0 0;padding:10px 14px 20px;box-shadow:0 -10px 40px #0004}#mn::backdrop{background:#0007;backdrop-filter:blur(3px)}
 .grip{width:46px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 12px}
