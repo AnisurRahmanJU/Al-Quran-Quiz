@@ -104,7 +104,9 @@ function mushaf(){
  app.innerHTML=title()+Object.entries(pages).map(([p,vs])=>`<div class="box page"><div class="ar">${vs.map(v=>(v.text_uthmani_tajweed||'').replace(/<(\/?)tajweed/g,'<$1span').replace(/class=(\w+)/g,'class="$1"')).join(' ')}</div><small>পৃষ্ঠা ${bn(p)}</small></div>`).join('')+'<p><small>রং: <span class="ghunnah">গুন্নাহ</span>, <span class="qalaqah">ক্বলক্বলা</span>, <span class="ikhafa">ইখফা</span>, <span class="iqlab">ইক্বলাব</span>, <span class="idgham_ghunnah">ইদগাম</span>, <span class="madda_normal">মাদ</span></small></p>';
 }
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const all_=()=>V.flatMap(v=>words(v).map((w,i,ws)=>({t:(p=>opt.taj==='1'&&p.length===ws.length?p[i]:w.text_uthmani)(tsplit(v)),m:w.translation?.text||'',u:wurl(w),n:v.verse_number})));
+const all_=()=>V.flatMap(v=>words(v).map((w,i,ws)=>({t:(p=>opt.taj==='1'&&p.length===ws.length?p[i]:w.text_uthmani)(tsplit(v)),m:w.translation?.text||'',u:wurl(w),n:v.verse_number,k:(w.text_uthmani||'').replace(/[\u06D6-\u06DC\u06DE\u06E2\u06E9\u06ED\u0640\s]/g,'')})));
+// একই শব্দ (হরকতসহ হুবহু) কুইজে একবারই আসবে
+const uniq=(W,ids)=>{const seen=new Set();return ids.filter(i=>!seen.has(W[i].k)&&seen.add(W[i].k))};
 function setup(){
  const W=all_(),s=ls('quiz'+sur.id);
  app.innerHTML=title()+`<div class="box"><p>${bn(W.length)}টি শব্দ পর পর আসবে।</p><div class="row">আয়াত <input id="f" type="number" value="1" style="width:80px"> থেকে <input id="t" type="number" value="${V.length}" style="width:80px"></div><div class="row"><button class="p" id="start">শুরু করুন</button>${s?'<button id="cont">আগের জায়গা থেকে</button>':''}</div></div>`;
@@ -348,10 +350,10 @@ home=async()=>{
 const qhead=()=>`<div class="hero"><span class="dia"><i>${bn(sur.id)}</i></span><div><b>${sur.name_simple}</b><br>শব্দার্থ কুইজ</div><span class="ar">${sur.name_arabic}</span></div><br>`;
 setup=()=>{
  const W=all_(),s=ls('quiz'+sur.id);
- app.innerHTML=qhead()+`<div class="qc"><div style="font-size:3rem"><i class="fa-solid fa-brain"></i></div><h2>${bn(W.length)}টি শব্দ শিখুন</h2><p>আয়াত <input id="f" type="number" value="1"> থেকে <input id="t" type="number" value="${V.length}"></p><button id="start"><i class="fa-solid fa-play"></i> শুরু করুন</button> ${s?'<button id="cont">আগের জায়গা থেকে</button>':''}</div>`;
+ app.innerHTML=qhead()+`<div class="qc"><div style="font-size:3rem"><i class="fa-solid fa-brain"></i></div><h2>${bn(uniq(W,[...W.keys()]).length)}টি ইউনিক শব্দ শিখুন</h2><p>আয়াত <input id="f" type="number" value="1"> থেকে <input id="t" type="number" value="${V.length}"></p><button id="start"><i class="fa-solid fa-play"></i> শুরু করুন</button> ${s?'<button id="cont">আগের জায়গা থেকে</button>':''}</div>`;
  const $=x=>document.getElementById(x);
- $('start').onclick=()=>{const ids=W.map((w,i)=>w.n>=+$('f').value&&w.n<=+$('t').value?i:-1).filter(i=>i>=0);if(ids.length)quiz({ids,i:0,ok:0,bad:[]})};
- if(s)$('cont').onclick=()=>quiz(s);
+ $('start').onclick=()=>{const ids=uniq(W,W.map((w,i)=>w.n>=+$('f').value&&w.n<=+$('t').value?i:-1).filter(i=>i>=0));if(ids.length)quiz({ids,i:0,ok:0,bad:[]})};
+ if(s)$('cont').onclick=()=>quiz({...s,ids:uniq(W,s.ids),i:uniq(W,s.ids.slice(0,s.i)).length});
 };
 quiz=q=>{
  stop();const W=all_(),$=x=>document.getElementById(x);
