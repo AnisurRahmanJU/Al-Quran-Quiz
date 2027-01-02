@@ -49,3 +49,4 @@ dialog{background:var(--card);color:var(--ink);border:2px solid var(--a);border-
 .tj-ex{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 0}
 .tj-text{flex:1;min-width:0}.tj-ex small{display:block;color:var(--mute)}
 .tj-ex button.on{background:var(--a);color:#fff}
+.tj-row{border-top:1px solid var(--line);padding:8px 0}.tj-row div{font-size:1.25rem;line-height:1.9;word-spacing:.35em}.tj-row strong{display:block;color:var(--c)}
