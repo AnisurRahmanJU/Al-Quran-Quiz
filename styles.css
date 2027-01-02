@@ -30,3 +30,9 @@ dialog{background:var(--card);color:var(--ink);border:2px solid var(--a);border-
 
 .dlr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.dlr>div{flex:1 1 170px;line-height:1.5}.dlr small{display:block;color:var(--mute)}
 .dlr button{min-width:44px;min-height:44px}.dlr .del{color:#dc2626}.dlr button:disabled{opacity:.4}
+
+/* কুইজ পাতার ওপরের বাটন */
+.qbanner{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:20px;text-align:left;color:#fff;background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 55%,#000));box-shadow:0 6px 16px color-mix(in srgb,var(--a) 35%,transparent)}
+.qbanner>i{font-size:2rem}.qbanner span{flex:1;line-height:1.4}.qbanner b{display:block;font-size:1.15rem}.qbanner small{display:block;font-size:.8rem;opacity:.9}
+.qbanner em{font-style:normal;font-weight:700;white-space:nowrap;background:#fff;color:#1d2527;border-radius:30px;padding:6px 14px}
+.qbanner:active{transform:scale(.98)}
