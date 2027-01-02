@@ -304,7 +304,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:30px;margin-bottom:12px}.tabs button{flex:1;border:0;background:none;border-radius:30px;padding:10px 4px}
 .sc{display:flex;align-items:center;gap:14px;width:100%;border-radius:18px;padding:14px;margin:10px 0;text-align:left;box-shadow:0 3px 12px #0000000a}.sc div{flex:1;line-height:1.5}.sc small{display:block;color:var(--mute)}.sc em{font-style:normal;color:var(--a);background:var(--soft);padding:1px 8px;border-radius:8px;margin-right:8px}.sc>.ar{font-size:1.5rem}
 .dia{position:relative;width:46px;height:46px;flex:none;display:grid;place-items:center;font-weight:700}.dia:before,.dia:after{content:"";position:absolute;inset:4px;background:var(--soft);border:2px solid color-mix(in srgb,var(--a) 45%,transparent);border-radius:8px}.dia:after{transform:rotate(45deg);background:none}.dia i{font-style:normal;z-index:1}
-.bnav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}.bnav button{flex:1;border:0;background:none;color:var(--mute);line-height:1.3}.bnav .sel{background:none!important;color:var(--a)!important;font-weight:700}
+.bnav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}.bnav button{flex:1;border:0;background:none;color:var(--a);line-height:1.3}.bnav .sel{background:none!important;color:var(--a)!important;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .qc{background:linear-gradient(150deg,var(--a),color-mix(in srgb,var(--a) 55%,#000));color:#fff;border-radius:26px;text-align:center;padding:22px 14px;box-shadow:0 10px 26px color-mix(in srgb,var(--a) 35%,transparent)}.qc .ar{font-size:3.2rem;background:var(--card);color:var(--ink);border-radius:18px;margin:12px 0}.qc input{width:90px;color:var(--ink)}.qc button{color:var(--ink);border:0;border-radius:24px;padding:10px 22px}
 .bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--a)}
@@ -375,7 +375,7 @@ header .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellip
 .acts{gap:5px}.acts button{min-width:36px;padding:5px 8px}
 @font-face{font-family:surahnames;src:url(https://static-cdn.tarteel.ai/qul/fonts/surah-names/v4/surah-name-v4.ttf);font-display:swap}
 .sn{display:none;font:2.3rem/1.2 surahnames;direction:rtl}.sf .sn{display:inline}.sf .sa{display:none}
-.sc em i{margin-right:3px}.bnav button i{font-size:1.25rem;color:var(--a)}
+.sc em i{margin-right:3px}.bnav button i{font-size:1.25rem}
 .last{display:flex;align-items:center;gap:14px;width:100%;border:0;color:#fff;text-align:left;border-radius:20px;padding:16px 18px;margin-bottom:12px;background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 55%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--a) 30%,transparent)}.last div{flex:1;line-height:1.5}.last>i{font-size:2rem}
 #mn{margin:auto auto 0;width:100%;max-width:560px;max-height:88vh;border:0;border-radius:28px 28px 0 0;padding:10px 14px 20px;box-shadow:0 -10px 40px #0004}#mn::backdrop{background:#0007;backdrop-filter:blur(3px)}
 .grip{width:46px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 12px}
