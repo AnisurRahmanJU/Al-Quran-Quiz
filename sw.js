@@ -1,4 +1,4 @@
-const C='quran-shell-v23';
+const C='quran-shell-v24';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','styles.css','script.js','salat.js','compus.js','uthmani.otf','manifest.json','icon-192.png','icon-512.png']).then(()=>Promise.all(['css/all.min.css','webfonts/fa-solid-900.woff2','webfonts/fa-regular-400.woff2'].map(p=>c.add('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/'+p).catch(()=>{}))))));self.skipWaiting()});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
@@ -6,7 +6,8 @@ self.addEventListener('fetch',e=>{
   e.respondWith(caches.open(C).then(async c=>{
     const hit=await c.match(e.request);
     const net=fetch(e.request,u.origin===location.origin?{cache:'no-cache'}:undefined).then(r=>{if(r.ok||r.type==='opaque')c.put(e.request,r.clone());return r});
-    if(u.origin===location.origin)return net.catch(()=>hit);
+    // নেট ধীর বা আটকে গেলে ৩ সেকেন্ড পরে সেভ করা কপি দেখাবে
+    if(u.origin===location.origin){if(!hit)return net;return Promise.race([net.then(r=>r.ok?r:hit,()=>hit),new Promise(res=>setTimeout(res,3000,hit))])}
     if(hit){net.catch(()=>{});return hit}
     return net;
   }));
