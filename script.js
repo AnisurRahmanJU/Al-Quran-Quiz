@@ -873,7 +873,7 @@ const TJC={
 'মুতাক্বারিবাইন':[[['ل এর পরে ر, ق এর পরে ك','মুতাক্বারিবাইন ইদগাম']]]
 };
 // কার্ডের ভেতরের "কার পরে কী" অংশ
-const tjAfter=n=>{const[rows=[],note]=TJC[n]||[];return rows.map(([x,h])=>`<div class="tj-row"><div dir="auto">${x}</div><strong>${h}</strong></div>`).join('')+(note?`<p class="by">${note}</p>`:'')};
+const tjAfter=n=>{const[rows=[],note]=TJC[n]||[];return rows.map(([x,h])=>`<div class="tj-row"><div>${x.replace(/: ([\u0621-\u0652 \/]+)$/,':<span class="tj-har" dir="rtl">$1</span>')}</div><strong>${h}</strong></div>`).join('')+(note?`<p class="by">${note}</p>`:'')};
 const tjSkel=t=>t.replace(/ٱ/g,'ا').replace(/[^\u0621-\u063A\u0641-\u064A]/g,'');
 function tajRules(){
  stop();sur=null;clearInterval(auto);

@@ -49,4 +49,5 @@ dialog{background:var(--card);color:var(--ink);border:2px solid var(--a);border-
 .tj-ex{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 0}
 .tj-text{flex:1;min-width:0}.tj-ex small{display:block;color:var(--mute)}
 .tj-ex button.on{background:var(--a);color:#fff}
-.tj-row{border-top:1px solid var(--line);padding:8px 0}.tj-row div{font-size:1.25rem;line-height:1.9;word-spacing:.35em}.tj-row strong{display:block;color:var(--c)}
+.tj-row{border-top:1px solid var(--line);padding:10px 0}.tj-row div{font-size:.95rem;line-height:1.7;color:var(--mute)}.tj-row strong{display:block;color:var(--c)}
+.tj-har{display:block;margin:6px 0;padding:4px 12px;border-radius:12px;background:var(--card);color:var(--ink);font-family:var(--ar),serif;font-size:1.35rem;line-height:2.1;word-spacing:.4em;text-align:center}
